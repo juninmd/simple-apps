@@ -1,18 +1,19 @@
-FROM python:3.12-slim
+# Alpine: o CLI só usa a biblioteca padrão do Python, então não precisa de glibc.
+FROM python:3.12-alpine
 
 WORKDIR /app
 
-# Copy application files
+COPY br_feriado_checker/ /app/br_feriado_checker/
+COPY feriado_br/ /app/feriado_br/
 COPY scripts/ /app/scripts/
-COPY src/ /app/src/
-COPY data/ /app/data/
 
-ENV PYTHONPATH=/app
-
-# Default entrypoint runs the CLI checker
-ENTRYPOINT ["python3", "src/cli.py"]
-CMD []
+ENV PYTHONPATH=/app \
+    PYTHONDONTWRITEBYTECODE=1
 
 # executa app sem privilegio (DS-0002)
-RUN groupadd -g 10001 app && useradd -u 10001 -m -g app -s /bin/sh app
+RUN addgroup -g 10001 app && adduser -u 10001 -D -G app -s /bin/sh app
 USER app
+
+# Default entrypoint runs the CLI checker
+ENTRYPOINT ["python3", "-m", "br_feriado_checker"]
+CMD []
