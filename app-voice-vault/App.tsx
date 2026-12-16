@@ -1,11 +1,19 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Alert, FlatList } from 'react-native';
-import { Audio } from 'expo-av';
+import {
+  createAudioPlayer,
+  requestRecordingPermissionsAsync,
+  RecordingPresets,
+  setAudioModeAsync,
+  useAudioRecorder,
+  type AudioPlayer,
+} from 'expo-audio';
 
 export default function App() {
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
-  const [recordings, setRecordings] = useState<{ sound: Audio.Sound | null, duration: string, file: string }[]>([]);
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const [recording, setRecording] = useState(false);
+  const [recordings, setRecordings] = useState<{ sound: AudioPlayer | null, duration: string, file: string }[]>([]);
   const [message, setMessage] = useState('');
 
   // Ref to keep track of recordings for cleanup on unmount
@@ -16,10 +24,10 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (recordingsRef.current) {
-        recordingsRef.current.forEach(async (rec) => {
+        recordingsRef.current.forEach((rec) => {
             if (rec.sound) {
                 try {
-                    await rec.sound.unloadAsync();
+                    rec.sound.remove();
                 } catch (e) {
                     console.log('Error unloading sound', e);
                 }
@@ -34,11 +42,12 @@ export default function App() {
    */
   async function startRecording() {
     try {
-      const permission = await Audio.requestPermissionsAsync();
-      if (permission.status === 'granted') {
-        await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-        const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-        setRecording(recording);
+      const permission = await requestRecordingPermissionsAsync();
+      if (permission.granted) {
+        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+        await recorder.prepareToRecordAsync();
+        recorder.record();
+        setRecording(true);
         setMessage('Recording...');
       } else {
         setMessage('Please grant permission to app to access microphone');
@@ -53,15 +62,16 @@ export default function App() {
    */
   async function stopRecording() {
     if (!recording) return;
-    setRecording(null);
+    setRecording(false);
     try {
-        await recording.stopAndUnloadAsync();
-        const uri = recording.getURI();
+        // Read the duration before stopping, while the recorder still reports it.
+        const { durationMillis } = recorder.getStatus();
+        await recorder.stop();
+        const uri = recorder.uri;
         setMessage('Stopped recording');
         if (uri) {
-        const { sound, status } = await recording.createNewLoadedSoundAsync();
-        const durationMillis = (status as any).durationMillis || 0;
-        const duration = getDurationFormatted(durationMillis);
+        const sound = createAudioPlayer(uri);
+        const duration = getDurationFormatted(durationMillis || 0);
         setRecordings([...recordings, { sound, duration, file: uri }]);
         Alert.alert("Saved", "Voice note saved! [Ad: Cloud Storage]");
         }
@@ -83,6 +93,15 @@ export default function App() {
   }
 
   /**
+   * Plays a recording from the beginning.
+   * @param sound Player of the recording
+   */
+  async function replay(sound: AudioPlayer) {
+      await sound.seekTo(0);
+      sound.play();
+  }
+
+  /**
    * Deletes a recording at the specified index.
    * @param index Index of the recording to delete
    */
@@ -90,7 +109,7 @@ export default function App() {
       const recordingToDelete = recordings[index];
       if (recordingToDelete.sound) {
           try {
-            await recordingToDelete.sound.unloadAsync();
+            recordingToDelete.sound.remove();
           } catch (error) {
               console.error("Error unloading sound during delete:", error);
           }
@@ -119,7 +138,7 @@ export default function App() {
           <View style={styles.row}>
             <Text style={styles.fill}>Note #{index + 1} ({item.duration})</Text>
             <View style={styles.actions}>
-                <TouchableOpacity style={styles.playBtn} onPress={() => item.sound?.replayAsync()}>
+                <TouchableOpacity style={styles.playBtn} onPress={() => item.sound && replay(item.sound)}>
                 <Text style={styles.btnText}>Play</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.deleteBtn} onPress={() => deleteRecording(index)}>

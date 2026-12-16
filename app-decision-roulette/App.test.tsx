@@ -1,48 +1,61 @@
 import React from 'react';
 import { render, fireEvent, screen, act } from '@testing-library/react-native';
 import App from './App';
-import GameControls from './src/components/GameControls';
+
+// RNTL v14 (test-renderer) no longer exposes composite components, so record
+// the props GameControls receives to call its onSpin callback directly.
+const mockGameControlsRender = jest.fn();
+jest.mock('./src/components/GameControls', () => {
+  const Actual = jest.requireActual('./src/components/GameControls').default;
+  return {
+    __esModule: true,
+    default: (props: { onSpin: () => void; disabled: boolean }) => {
+      mockGameControlsRender(props);
+      return Actual(props);
+    },
+  };
+});
+const latestOnSpin = (): (() => void) => mockGameControlsRender.mock.calls.at(-1)[0].onSpin;
 
 describe('App', () => {
-  it('renders correctly', () => {
-    const tree = render(<App />).toJSON();
+  it('renders correctly', async () => {
+    const tree = (await render(<App />)).toJSON();
     expect(tree).toMatchSnapshot();
   });
 
-  it('has a title and a spin button', () => {
-    render(<App />);
+  it('has a title and a spin button', async () => {
+    await render(<App />);
     expect(screen.getByText('Decision Roulette 🎯')).toBeTruthy();
     expect(screen.getByText('SPIN')).toBeTruthy();
   });
 
   it('changes text when spinning', async () => {
     jest.useFakeTimers({ legacyFakeTimers: true });
-    const { unmount } = render(<App />);
+    const { unmount } = await render(<App />);
     const button = screen.getByText('SPIN');
 
-    fireEvent.press(button);
+    await fireEvent.press(button);
     expect(screen.getByText('...')).toBeTruthy();
 
     // Fast-forward timers to complete the animation
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
 
-    unmount();
+    await unmount();
     jest.useRealTimers();
   });
 
-  it('does not start spin if already spinning', () => {
+  it('does not start spin if already spinning', async () => {
     jest.useFakeTimers({ legacyFakeTimers: true });
-    const { root } = render(<App />);
-    const gameControls = root.findByType(GameControls);
+    await render(<App />);
 
-    act(() => {
-      gameControls.props.onSpin();
+    await act(() => {
+      latestOnSpin()();
     });
 
-    act(() => {
-      gameControls.props.onSpin();
+    await act(() => {
+      latestOnSpin()();
     });
 
     // The text should remain '...' because the second call to onSpin is ignored

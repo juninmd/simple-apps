@@ -6,36 +6,29 @@ import App from './App';
 // Mock Alert
 jest.spyOn(Alert, 'alert');
 
-// Mock expo-av
-jest.mock('expo-av', () => {
-    const mockSound = {
-        replayAsync: jest.fn(),
-        unloadAsync: jest.fn(() => Promise.resolve()),
+// Mock expo-audio
+jest.mock('expo-audio', () => {
+    const mockPlayer = {
+        play: jest.fn(),
+        seekTo: jest.fn(() => Promise.resolve()),
+        remove: jest.fn(),
     };
-    const mockRecording = {
-        stopAndUnloadAsync: jest.fn(),
-        getURI: jest.fn(() => 'test-uri'),
-        createNewLoadedSoundAsync: jest.fn(() => Promise.resolve({
-            sound: mockSound,
-            status: { durationMillis: 1000 },
-        })),
+    const mockRecorder = {
+        prepareToRecordAsync: jest.fn(() => Promise.resolve()),
+        record: jest.fn(),
+        stop: jest.fn(() => Promise.resolve()),
+        getStatus: jest.fn(() => ({ durationMillis: 1000 })),
+        uri: 'test-uri',
     };
 
     return {
-        Audio: {
-            requestPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted' })),
-            setAudioModeAsync: jest.fn(),
-            Recording: {
-                createAsync: jest.fn(() => Promise.resolve({
-                    recording: mockRecording
-                })),
-                create: jest.fn(),
-            },
-            Sound: jest.fn(),
-            RecordingOptionsPresets: {
-                HIGH_QUALITY: {},
-            }
-        }
+        requestRecordingPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted', granted: true })),
+        setAudioModeAsync: jest.fn(() => Promise.resolve()),
+        useAudioRecorder: jest.fn(() => mockRecorder),
+        createAudioPlayer: jest.fn(() => mockPlayer),
+        RecordingPresets: {
+            HIGH_QUALITY: {},
+        },
     };
 });
 
@@ -44,23 +37,23 @@ describe('<App />', () => {
         jest.clearAllMocks();
     });
 
-    it('renders correctly', () => {
-        const { getByText } = render(<App />);
+    it('renders correctly', async () => {
+        const { getByText } = await render(<App />);
         expect(getByText('Voice Vault 🎙️')).toBeTruthy();
         expect(getByText('RECORD')).toBeTruthy();
     });
 
     it('records and saves a voice note', async () => {
-        const { getByText } = render(<App />);
+        const { getByText } = await render(<App />);
 
         // Start Recording
-        fireEvent.press(getByText('RECORD'));
+        await fireEvent.press(getByText('RECORD'));
 
         await waitFor(() => expect(getByText('STOP')).toBeTruthy());
         expect(getByText('Recording...')).toBeTruthy();
 
         // Stop Recording
-        fireEvent.press(getByText('STOP'));
+        await fireEvent.press(getByText('STOP'));
 
         await waitFor(() => expect(getByText('RECORD')).toBeTruthy());
         expect(getByText('Stopped recording')).toBeTruthy();
@@ -73,12 +66,12 @@ describe('<App />', () => {
     });
 
     it('deletes a recording', async () => {
-        const { getByText, queryByText } = render(<App />);
+        const { getByText, queryByText } = await render(<App />);
 
         // Record first
-        fireEvent.press(getByText('RECORD'));
+        await fireEvent.press(getByText('RECORD'));
         await waitFor(() => getByText('STOP'));
-        fireEvent.press(getByText('STOP'));
+        await fireEvent.press(getByText('STOP'));
         await waitFor(() => getByText('RECORD'));
 
         // Check if item exists
@@ -86,7 +79,7 @@ describe('<App />', () => {
 
         // Delete
         const deleteBtn = getByText('Delete');
-        fireEvent.press(deleteBtn);
+        await fireEvent.press(deleteBtn);
 
         // Verify item is gone
         await waitFor(() => {

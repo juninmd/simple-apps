@@ -5,31 +5,31 @@ import App from '../App';
 jest.useFakeTimers();
 
 describe('<App />', () => {
-  it('renders correctly', () => {
-    const { getByText } = render(<App />);
+  it('renders correctly', async () => {
+    const { getByText } = await render(<App />);
     expect(getByText('Reaction Trainer ⚡')).toBeTruthy();
     expect(getByText('Tap to Start')).toBeTruthy();
   });
 
-  it('starts the game on tap', () => {
-    const { getByText } = render(<App />);
-    fireEvent.press(getByText('Tap to Start'));
+  it('starts the game on tap', async () => {
+    const { getByText } = await render(<App />);
+    await fireEvent.press(getByText('Tap to Start'));
     expect(getByText('Wait for Green...')).toBeTruthy();
   });
 
-  it('handles early tap correctly', () => {
-    const { getByText, queryByText } = render(<App />);
+  it('handles early tap correctly', async () => {
+    const { getByText, queryByText } = await render(<App />);
 
     // Start game
-    fireEvent.press(getByText('Tap to Start'));
+    await fireEvent.press(getByText('Tap to Start'));
     expect(getByText('Wait for Green...')).toBeTruthy();
 
     // Tap early
-    fireEvent.press(getByText('Wait for Green...'));
+    await fireEvent.press(getByText('Wait for Green...'));
     expect(getByText('Too early! Tap to restart.')).toBeTruthy();
 
     // Fast-forward time to ensure no hidden timer triggers "TAP NOW!"
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
 
@@ -38,21 +38,21 @@ describe('<App />', () => {
     expect(queryByText('TAP NOW!')).toBeNull();
   });
 
-  it('measures reaction time correctly', () => {
-    const { getByText, queryByText } = render(<App />);
+  it('measures reaction time correctly', async () => {
+    const { getByText, queryByText } = await render(<App />);
 
     // Start game
-    fireEvent.press(getByText('Tap to Start'));
+    await fireEvent.press(getByText('Tap to Start'));
 
     // Fast-forward to green
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
 
     expect(getByText('TAP NOW!')).toBeTruthy();
 
     // Tap immediately
-    fireEvent.press(getByText('TAP NOW!'));
+    await fireEvent.press(getByText('TAP NOW!'));
 
     // Should show result
     expect(queryByText(/ms$/)).toBeTruthy();
