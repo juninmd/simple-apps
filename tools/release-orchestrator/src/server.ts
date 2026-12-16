@@ -26,7 +26,8 @@ app.use('/api', apiRouter);
 app.use(express.static(path.join(__dirname, '../public')));
 
 // Fallback to index.html for SPA routing
-app.get('*', (_req, res) => {
+// Express 5 (path-to-regexp 8) needs a named wildcard; '{*splat}' also matches '/'.
+app.get('/{*splat}', (_req, res) => {
   res.sendFile(path.join(process.cwd(), 'public/index.html'));
 });
 
