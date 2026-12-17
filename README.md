@@ -55,7 +55,7 @@ pnpm start                         # expo start (também: android, ios, web)
 | Pasta | Descrição | Gerenciador | Scripts úteis |
 |-------|-----------|-------------|---------------|
 | `app-color-palette` | Gerador e explorador de paletas de cores | npm | `test` |
-| `app-daily-affirmations` | Afirmações diárias positivas (React Native 0.71 puro, sem Expo SDK 54) | sem lockfile | `test`, `lint` |
+| `app-daily-affirmations` | Afirmações diárias positivas (React Native 0.71 puro, sem Expo SDK 58) | sem lockfile | `test`, `lint` |
 | `app-decision-roulette` | Roleta para decisões aleatórias | pnpm | `test`, `lint`, `format`, `e2e` (Maestro) |
 | `app-hydration-tracker` | Monitoramento de ingestão de água | sem lockfile | `start`, `android`, `ios`, `web` |
 | `app-morse-code-flasher` | Conversor e piscador de código Morse | pnpm | `test`, `lint` |
@@ -146,7 +146,7 @@ Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). N
 - Testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
 - Workflows em `app-*/.github/` não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.
-- `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 54 dos demais apps.
+- `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 58 dos demais apps.
 - Nenhum `package.json` define script `build`. A geração de APK fica em `build-apk.yml`, dentro de cada app que o tem, e não é executada aqui.
 
 ## Licença

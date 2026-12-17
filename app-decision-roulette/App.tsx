@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 
 import GameControls from './src/components/GameControls';
@@ -18,8 +18,8 @@ const OPTIONS = ['Yes', 'No', 'Maybe', 'Try Again', 'Definitely', 'No Way'];
 export default function App() {
   const [result, setResult] = useState('?');
   const [spinning, setSpinning] = useState(false);
-  // Use useRef to maintain the Animated.Value instance across re-renders
-  const spinValue = useRef(new Animated.Value(0)).current;
+  // Lazy useState keeps the same Animated.Value instance across re-renders
+  const [spinValue] = useState(() => new Animated.Value(0));
 
   /**
    * Initiates the spinning animation and determines the result.

@@ -10,7 +10,7 @@
   - **Infrastructure**: Established `pnpm`, `jest`, `jest-expo`, and GitHub Actions for testing.
   - **Fixes**: Resolved a critical animation bug in `App.tsx` where `Animated.Value` was re-created on every render.
   - **Standardization**: Added `README`, `CONTRIBUTING`, templates, and `AGENTS.md`/`GEMINI.md`.
-  - **Testing**: Jest 30 is incompatible with current `jest-expo`/`react-native` setup; downgraded to Jest 29.7.0.
+  - **Testing**: Jest 30 with `jest-expo` 58 and React Native Testing Library 14 (async `render`/`fireEvent`, `test-renderer`).
 - **Antigravity Audit**:
   - **Refactor**: Extracted `OPTIONS` constant in `App.tsx` to improve performance and readability.
   - **Tests**: Resolved React `act(...)` console warnings during tests in `App.test.tsx` by using fake timers, cleaning up components with `unmount`, and fast-forwarding timers. Achieved 100% test coverage across all components by testing edge cases like interacting with the wheel while it is already spinning.

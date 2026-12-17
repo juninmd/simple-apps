@@ -17,8 +17,8 @@ describe('App', () => {
     jest.clearAllMocks();
   });
 
-  it('renders correctly with initial values', () => {
-    const { getByText } = render(<App />);
+  it('renders correctly with initial values', async () => {
+    const { getByText } = await render(<App />);
     expect(getByText('Color Palette 🎨')).toBeTruthy();
     expect(getByText('R: 100')).toBeTruthy();
     expect(getByText('G: 150')).toBeTruthy();
@@ -28,16 +28,16 @@ describe('App', () => {
     expect(getByText('#6496C8')).toBeTruthy();
   });
 
-  it('updates color when sliders change', () => {
-    const { getByLabelText, getByText } = render(<App />);
+  it('updates color when sliders change', async () => {
+    const { getByLabelText, getByText } = await render(<App />);
 
     const redSlider = getByLabelText('Red Slider');
     const greenSlider = getByLabelText('Green Slider');
     const blueSlider = getByLabelText('Blue Slider');
 
-    fireEvent(redSlider, 'valueChange', 0);
-    fireEvent(greenSlider, 'valueChange', 0);
-    fireEvent(blueSlider, 'valueChange', 0);
+    await fireEvent(redSlider, 'valueChange', 0);
+    await fireEvent(greenSlider, 'valueChange', 0);
+    await fireEvent(blueSlider, 'valueChange', 0);
 
     expect(getByText('R: 0')).toBeTruthy();
     expect(getByText('G: 0')).toBeTruthy();
@@ -46,10 +46,10 @@ describe('App', () => {
   });
 
   it('copies to clipboard', async () => {
-    const { getByText } = render(<App />);
+    const { getByText } = await render(<App />);
     const copyBtn = getByText('Copy Hex Code');
 
-    fireEvent.press(copyBtn);
+    await fireEvent.press(copyBtn);
 
     await waitFor(() => {
         expect(Clipboard.setStringAsync).toHaveBeenCalledWith('#6496C8');

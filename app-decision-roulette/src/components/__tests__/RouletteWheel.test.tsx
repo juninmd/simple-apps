@@ -4,9 +4,9 @@ import { Animated } from 'react-native';
 import RouletteWheel from '../RouletteWheel';
 
 describe('RouletteWheel', () => {
-  it('renders correctly', () => {
+  it('renders correctly', async () => {
     const spinValue = new Animated.Value(0);
-    const tree = render(<RouletteWheel spinValue={spinValue} />).toJSON();
+    const tree = (await render(<RouletteWheel spinValue={spinValue} />)).toJSON();
     expect(tree).toMatchSnapshot();
   });
 });

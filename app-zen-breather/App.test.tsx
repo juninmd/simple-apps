@@ -3,16 +3,16 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import App from './App';
 
 describe('App', () => {
-  it('renders correctly', () => {
-    const { getByText } = render(<App />);
+  it('renders correctly', async () => {
+    const { getByText } = await render(<App />);
     expect(getByText('Zen Breather 🧘')).toBeTruthy();
   });
 
   it('starts and stops breathing cycle', async () => {
-    const { getByText } = render(<App />);
+    const { getByText } = await render(<App />);
     const startBtn = getByText('Start');
 
-    fireEvent.press(startBtn);
+    await fireEvent.press(startBtn);
 
     // If Animated is instant (mocked by jest-expo), we skip Inhale and go to Hold.
     // We check for Hold.
@@ -21,7 +21,7 @@ describe('App', () => {
     expect(getByText('Stop')).toBeTruthy();
 
     const stopBtn = getByText('Stop');
-    fireEvent.press(stopBtn);
+    await fireEvent.press(stopBtn);
 
     // Reset happens.
     await waitFor(() => expect(getByText('Ready')).toBeTruthy());

@@ -13,7 +13,7 @@ This file serves as a guide for AI agents working on this codebase. It contains 
 ## Conventions
 
 - **Package Manager**: Use `pnpm`.
-- **Code Style**: Follow `.eslintrc.js` and `.prettierrc`.
+- **Code Style**: Follow `eslint.config.js` and `.prettierrc`.
 - **Testing**: Use `jest` and `@testing-library/react-native`. Aim for high coverage.
 - **Constraints**:
   - Prefer functional components and Hooks.

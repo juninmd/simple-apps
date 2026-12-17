@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Monorepo of 14 small Expo / React Native apps (Expo 54, React Native 0.81, TypeScript 5.9). Each `app-*/` folder is independent, with its own `package.json` and lockfile. There is no root `package.json`.
+Monorepo of 14 small Expo / React Native apps (Expo SDK 58, React Native 0.88, TypeScript 6.0). Each `app-*/` folder is independent, with its own `package.json` and lockfile. There is no root `package.json`.
 
 ## Stack
 
-- Expo 54, React Native 0.81, TypeScript 5.9 (strict)
+- Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6.0 (strict)
 - Exception: `app-daily-affirmations` uses plain React Native 0.71
 - Node.js 22
 - Package managers: pnpm in most apps, yarn 1.22 in `app-strobe-light`. Read the `packageManager` field and the lockfile of the app you touch.

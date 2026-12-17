@@ -12,7 +12,7 @@
   "keywords": ["healthchecks", "cron", "dead-mans-switch", "heartbeat", "monitoring", "bun", "hono"],
   "license": "MIT",
   "dependencies": {
-    "hono": "^4.6.14"
+    "hono": "^5.0.3"
   },
   "devDependencies": {
     "@types/bun": "latest"

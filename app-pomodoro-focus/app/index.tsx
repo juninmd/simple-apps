@@ -7,6 +7,19 @@ export default function App() {
     const [isActive, setIsActive] = useState(false);
     const [mode, setMode] = useState('focus'); // focus | break
 
+    const toggleMode = () => {
+        setIsActive(false);
+        if (mode === 'focus') {
+            setMode('break');
+            setMinutes(5);
+            setSeconds(0);
+        } else {
+            setMode('focus');
+            setMinutes(25);
+            setSeconds(0);
+        }
+    };
+
     useEffect(() => {
         let interval: NodeJS.Timeout | null = null;
         if (isActive) {
@@ -29,19 +42,6 @@ export default function App() {
         }
         return () => { if (interval) clearInterval(interval) };
     }, [isActive, seconds, minutes]);
-
-    const toggleMode = () => {
-        setIsActive(false);
-        if (mode === 'focus') {
-            setMode('break');
-            setMinutes(5);
-            setSeconds(0);
-        } else {
-            setMode('focus');
-            setMinutes(25);
-            setSeconds(0);
-        }
-    };
 
     const toggleTimer = () => setIsActive(!isActive);
     const reset = () => {
