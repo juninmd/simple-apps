@@ -7,9 +7,9 @@
 **Monorepositório com 14 apps móveis pequenos, cada um com uma utilidade específica, em Expo / React Native.**<br/>
 Cada pasta `app-*` é independente: pasta própria, `package.json` e dependências próprias. Todo comando roda dentro da pasta do app.
 
-[![Expo](https://img.shields.io/badge/Expo-54.x-000020?style=flat-square&logo=expo)](https://expo.dev/)
-[![React Native](https://img.shields.io/badge/React_Native-0.81-61DAFB?style=flat-square&logo=react)](https://reactnative.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![Expo](https://img.shields.io/badge/Expo_SDK-58.x-000020?style=flat-square&logo=expo)](https://expo.dev/)
+[![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react)](https://reactnative.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 
 </div>
 
@@ -39,14 +39,14 @@ TODO(screenshot): telas principais dos outros 13 apps. Não capturadas: exigem `
 
 ### Requisitos
 
-- Node.js 22 (o mesmo que o CI usa por padrão).
-- pnpm ou npm, conforme a coluna "Gerenciador" da tabela de apps.
+- Node.js 22.
+- pnpm 10.34.5 nos apps que declaram `packageManager`; `app-strobe-light` declara yarn 1.22; onde não há lockfile, use o gerenciador indicado na tabela.
 - Expo Go em um dispositivo, ou emulador Android/iOS, para abrir o app. `expo start --web` abre no navegador.
 
 ```bash
 git clone https://github.com/juninmd/simple-apps.git
 cd simple-apps/app-tally-counter   # qualquer pasta app-*
-pnpm install                       # npm install em app-color-palette
+pnpm install                       # packageManager: pnpm@10.34.5
 pnpm start                         # expo start (também: android, ios, web)
 ```
 
@@ -54,15 +54,15 @@ pnpm start                         # expo start (também: android, ios, web)
 
 | Pasta | Descrição | Gerenciador | Scripts úteis |
 |-------|-----------|-------------|---------------|
-| `app-color-palette` | Gerador e explorador de paletas de cores | npm | `test` |
-| `app-daily-affirmations` | Afirmações diárias positivas (React Native 0.71 puro, sem Expo SDK 58) | sem lockfile | `test`, `lint` |
+| `app-color-palette` | Gerador e explorador de paletas de cores | pnpm | `test` |
+| `app-daily-affirmations` | Afirmações diárias positivas (React Native 0.71 puro, sem Expo SDK 58) | sem lockfile | `lint` |
 | `app-decision-roulette` | Roleta para decisões aleatórias | pnpm | `test`, `lint`, `format`, `e2e` (Maestro) |
 | `app-hydration-tracker` | Monitoramento de ingestão de água | sem lockfile | `start`, `android`, `ios`, `web` |
 | `app-morse-code-flasher` | Conversor e piscador de código Morse | pnpm | `test`, `lint` |
 | `app-pomodoro-focus` | Timer Pomodoro para foco | sem lockfile | `lint` |
 | `app-reaction-trainer` | Treinador de tempo de reação | pnpm | `test`, `lint`, `format` |
 | `app-simple-bmi` | Calculadora de IMC | sem lockfile | `start`, `android`, `ios`, `web` |
-| `app-strobe-light` | Efeito de luz estroboscópica | yarn 1.22 (`packageManager`) | `start`, `android`, `ios`, `web` |
+| `app-strobe-light` | Efeito de luz estroboscópica | sem lockfile (yarn 1.22 em `packageManager`) | `start`, `android`, `ios`, `web` |
 | `app-tally-counter` | Contador simples | pnpm | `test` |
 | `app-tip-splitter` | Divisor de conta e gorjeta | pnpm | `test`, `lint` |
 | `app-unit-converter-pro` | Conversor de unidades | pnpm | `test` |
@@ -77,12 +77,31 @@ Além dos apps móveis, `tools/` reúne utilitários menores, cada um com README
 
 | Pasta | Descrição | Stack |
 |-------|-----------|-------|
+| `tools/backup-sentinel` | Copia o SQLite dos pods e valida a cópia com integrity_check e contagem de linhas | Bun/TypeScript |
+| `tools/cron-sentinel` | Dead-man's switch para jobs agendados, com alerta no Telegram | Bun/TypeScript |
+| `tools/extract-acts` | Converte transcrições de reunião em listas de tarefas no terminal | TypeScript |
+| `tools/gate` | Forward-auth do Traefik com senha, TOTP opcional e cookie SSO assinado | Bun/TypeScript |
+| `tools/hookrelay` | Inspetor e relay de webhooks com verificação HMAC e fan-out | Bun/TypeScript |
+| `tools/jobrunner` | Cron-as-a-service para disparar requisições HTTP agendadas com histórico | Bun/TypeScript |
+| `tools/llm-bench` | Placar determinístico de modelos em gateways OpenAI-compatible | Bun/TypeScript |
+| `tools/minesweep` | Campo minado no navegador, sem dependências | JavaScript |
+| `tools/nfc-this-week` | Lê recibos NFC-e e divide a conta, 100% local | React/Vite/TypeScript |
+| `tools/notify-hub` | Gateway de notificações com fan-out para Telegram, Discord e webhooks | Bun/TypeScript |
+| `tools/release-orchestrator` | Agenda releases, publica tags, faz rollback e notifica | TypeScript/Node.js |
+| `tools/saude-diaria` | Digest diário de saúde (RSS + IA + Telegram) | Bun/TypeScript |
+
+Sub-utilitários em `tools/br-tools/`:
+
+| Pasta | Descrição | Stack |
+|-------|-----------|-------|
 | `tools/br-tools/pixkey-cli` | Valida, gera e formata chaves PIX (CPF, CNPJ, e-mail, telefone e EVP/aleatória) | Node.js |
 | `tools/br-tools/cep-lookup-cli` | Consulta CEP no ViaCEP, em lote e com saída JSON | Python |
 | `tools/br-tools/feriado` | Feriados nacionais, estaduais e municipais, com exportação iCal | Python |
 | `tools/br-tools/br-faker` | Gera dados brasileiros falsos para testes | Python |
-| `tools/minesweep` | Campo minado no navegador, sem dependências | JavaScript |
-| `tools/saude-diaria` | Digest diário de saúde (RSS + IA + Telegram) | Bun/TypeScript |
+| `tools/br-tools/brasilidade-app` | Enciclopédia e quiz de cultura brasileira em CLI e web | Python/JS |
+| `tools/br-tools/cnpj-checker-cli` | Valida CNPJ e consulta dados da Receita Federal | Node.js |
+| `tools/br-tools/cnpj-validation-bot` | Bot e biblioteca de validação de CNPJ no Telegram | Python/Node.js |
+| `tools/br-tools/feriado-br-cli` | Lista e filtra feriados brasileiros com saída JSON | Python |
 
 Exemplo com o Pixkey CLI:
 
@@ -103,8 +122,10 @@ flowchart LR
   RV --> VP["validate-pr/action.yml"]
   VP --> SEC["Varredura de segredos"]
   VP -.->|"passos Node: só com package.json na raiz (não existe)"| NODE["install, build, lint, test, audit"]
+  PUSH["Push em main"] --> SECW[".github/workflows/security.yml"]
+  PUSH --> SAST[".github/workflows/sast.yml"]
   APP["app-*/package.json"] --> SC["scripts start, test, lint, format"]
-  LOCK["lockfile de cada app"] --> INST["pnpm, npm ou yarn dentro da pasta"]
+  LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
 ```
 
 - **Sem `package.json` na raiz:** o CI não instala nem testa nenhum app; a varredura de segredos é o único gate que roda no PR.
@@ -118,6 +139,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 |----------|--------|-------------|
 | `validate.yml` | PR e push em `main` | Reusable `juninmd/base-actions` `reusable-validate.yml` (action `validate-pr`): varredura de segredos no intervalo do PR. Os passos Node (install, build, lint, test, audit) só rodam se existir `package.json` na raiz; como não existe, **não cobrem nenhum app** |
 | `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` |
+| `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` |
 
 Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.) ficam em subpastas e não são executados pelo GitHub neste repositório.
 
@@ -146,7 +168,7 @@ Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). N
 - Testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
 - Workflows em `app-*/.github/` não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.
-- `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 58 dos demais apps.
+- `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 58 dos demais apps; seu script `test` existe, mas o repositório não contém testes para ele.
 - Nenhum `package.json` define script `build`. A geração de APK fica em `build-apk.yml`, dentro de cada app que o tem, e não é executada aqui.
 
 ## Licença
