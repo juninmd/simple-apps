@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -32,6 +32,7 @@ export default function App() {
   const [counters, setCounters] = useState<Counter[]>([{ id: 1, name: 'Default', count: 0 }]);
   const [activeId, setActiveId] = useState(1);
   const [isLoaded, setIsLoaded] = useState(false);
+  const nextIdRef = useRef(2);
 
   // Load data on mount
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function App() {
           const loadedCounters = JSON.parse(jsonValue);
           if (!isCounterList(loadedCounters)) throw new Error('Stored counters are not a counter list');
           setCounters(loadedCounters);
+          nextIdRef.current = Math.max(...loadedCounters.map(c => c.id)) + 1;
           // The default active id (1) may be gone: taps would update nothing while counters[0] is shown.
           setActiveId(current =>
             loadedCounters.some(c => c.id === current) ? current : loadedCounters[0].id,
@@ -79,7 +81,9 @@ export default function App() {
   };
 
   const addCounter = () => {
-    const newId = (counters.length > 0 ? Math.max(...counters.map(c => c.id)) : 0) + 1;
+    // Reserve the id before updating state so two presses in one render never collide.
+    const newId = nextIdRef.current;
+    nextIdRef.current += 1;
     setCounters(prev => [...prev, { id: newId, name: `Counter ${newId}`, count: 0 }]);
     setActiveId(newId);
   };
