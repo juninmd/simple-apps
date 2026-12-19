@@ -81,6 +81,7 @@ Além dos apps móveis, `tools/` reúne utilitários menores, cada um com README
 | `tools/br-tools/cep-lookup-cli` | Consulta CEP no ViaCEP, em lote e com saída JSON | Python |
 | `tools/br-tools/feriado` | Feriados nacionais, estaduais e municipais, com exportação iCal | Python |
 | `tools/br-tools/br-faker` | Gera dados brasileiros falsos para testes | Python |
+| `tools/jogo-da-velha` | Jogo da velha contra uma LLM (Ollama ou API compatível com OpenAI), com fallback tático e provocações | Bun/TypeScript |
 | `tools/minesweep` | Campo minado no navegador, sem dependências | JavaScript |
 | `tools/saude-diaria` | Digest diário de saúde (RSS + IA + Telegram) | Bun/TypeScript |
 
