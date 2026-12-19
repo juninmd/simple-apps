@@ -128,6 +128,19 @@ describe('App', () => {
     consoleSpy.mockRestore();
   });
 
+  it('adds distinct counters when two presses land before a re-render', async () => {
+    const { findByText, getByText, getByLabelText } = await render(<App />);
+    await findByText('Tally Counter 🔢');
+
+    const addBtn = getByLabelText('Add new counter');
+    await act(async () => {
+      await Promise.all([fireEvent.press(addBtn), fireEvent.press(addBtn)]);
+    });
+
+    expect(getByText('Counter 2')).toBeTruthy();
+    expect(getByText('Counter 3')).toBeTruthy();
+  });
+
   it('counts every tap when two land before a re-render', async () => {
     const { findByText, getByText, getByLabelText } = await render(<App />);
     await findByText('Tally Counter 🔢');
