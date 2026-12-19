@@ -83,6 +83,7 @@ Além dos apps móveis, `tools/` reúne utilitários menores, cada um com README
 | `tools/gate` | Forward-auth do Traefik com senha, TOTP opcional e cookie SSO assinado | Bun/TypeScript |
 | `tools/hookrelay` | Inspetor e relay de webhooks com verificação HMAC e fan-out | Bun/TypeScript |
 | `tools/jobrunner` | Cron-as-a-service para disparar requisições HTTP agendadas com histórico | Bun/TypeScript |
+| `tools/jogo-da-velha` | Jogo da velha contra uma LLM (Ollama ou API compatível com OpenAI), com fallback tático e provocações | Bun/TypeScript |
 | `tools/llm-bench` | Placar determinístico de modelos em gateways OpenAI-compatible | Bun/TypeScript |
 | `tools/minesweep` | Campo minado no navegador, sem dependências | JavaScript |
 | `tools/nfc-this-week` | Lê recibos NFC-e e divide a conta, 100% local | React/Vite/TypeScript |
