@@ -13,7 +13,7 @@ A simple React Native application to generate and view color palettes. Built wit
 ### Prerequisites
 
 - Node.js
-- npm or pnpm
+- pnpm 10 (`packageManager` in `package.json`)
 - Expo Go app on your mobile device (optional, for physical device testing)
 
 ### Installation
@@ -21,7 +21,7 @@ A simple React Native application to generate and view color palettes. Built wit
 1. Clone the repository.
 2. Install dependencies:
    ```bash
-   npm install
+   pnpm install
    ```
 
 ### Running the App
@@ -29,7 +29,7 @@ A simple React Native application to generate and view color palettes. Built wit
 Start the Expo development server:
 
 ```bash
-npm start
+pnpm start
 ```
 
 Press `a` for Android (requires Android Studio/Emulator), `i` for iOS (requires Xcode/Simulator on macOS), or scan the QR code with Expo Go.
@@ -39,5 +39,5 @@ Press `a` for Android (requires Android Studio/Emulator), `i` for iOS (requires 
 Run unit tests:
 
 ```bash
-npm test
+pnpm test
 ```

@@ -7,7 +7,7 @@ A simple and elegant Tally Counter application built with React Native and Expo.
 - Multiple counters support
 - Custom names for counters
 - Increment/Decrement functionality
-- Persistent storage (Coming soon)
+- Persistent storage with AsyncStorage
 
 ## Getting Started
 
