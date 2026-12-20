@@ -4,7 +4,7 @@
 
 # Simple Apps Collection
 
-**Monorepositório com 14 apps móveis pequenos, cada um com uma utilidade específica, em Expo / React Native.**<br/>
+**Monorepositório com 14 apps móveis pequenos, cada um com uma utilidade específica, em Expo / React Native, e o jogo web Gintama Genius em React / Vite / Phaser.**<br/>
 Cada pasta `app-*` é independente: pasta própria, `package.json` e dependências próprias. Todo comando roda dentro da pasta do app.
 
 [![Expo](https://img.shields.io/badge/Expo_SDK-58.x-000020?style=flat-square&logo=expo)](https://expo.dev/)
@@ -73,7 +73,7 @@ Os scripts da tabela vêm do `package.json` de cada app. Onde não há lockfile,
 
 ## Ferramentas (`tools/`)
 
-Além dos apps móveis, `tools/` reúne utilitários menores, cada um com README e comandos próprios:
+Além dos apps móveis, `tools/` reúne utilitários e jogos web, cada um com README e comandos próprios:
 
 | Pasta | Descrição | Stack |
 |-------|-----------|-------|
@@ -81,6 +81,7 @@ Além dos apps móveis, `tools/` reúne utilitários menores, cada um com README
 | `tools/cron-sentinel` | Dead-man's switch para jobs agendados, com alerta no Telegram | Bun/TypeScript |
 | `tools/extract-acts` | Converte transcrições de reunião em listas de tarefas no terminal | TypeScript |
 | `tools/gate` | Forward-auth do Traefik com senha, TOTP opcional e cookie SSO assinado | Bun/TypeScript |
+| `tools/gintama-genius` | Jogo de memória e reflexos com tabuleiro neon Phaser, combo, modo Fever e conquistas (inclui versão desktop VB.NET legada em `Gintama Genius/`) | React/Vite/TypeScript/Phaser (+ VB.NET legado) |
 | `tools/hookrelay` | Inspetor e relay de webhooks com verificação HMAC e fan-out | Bun/TypeScript |
 | `tools/jobrunner` | Cron-as-a-service para disparar requisições HTTP agendadas com histórico | Bun/TypeScript |
 | `tools/jogo-da-velha` | Jogo da velha contra uma LLM (Ollama ou API compatível com OpenAI), com fallback tático e provocações | Bun/TypeScript |
@@ -90,6 +91,14 @@ Além dos apps móveis, `tools/` reúne utilitários menores, cada um com README
 | `tools/notify-hub` | Gateway de notificações com fan-out para Telegram, Discord e webhooks | Bun/TypeScript |
 | `tools/release-orchestrator` | Agenda releases, publica tags, faz rollback e notifica | TypeScript/Node.js |
 | `tools/saude-diaria` | Digest diário de saúde (RSS + IA + Telegram) | Bun/TypeScript |
+
+O `tools/gintama-genius` preserva a pasta `gintama-genius-web/` (app web ativo) e a pasta `Gintama Genius/` (VB.NET WinForms legado). Para rodar localmente:
+
+```bash
+cd tools/gintama-genius/gintama-genius-web
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
 Sub-utilitários em `tools/br-tools/`:
 
@@ -129,7 +138,7 @@ flowchart LR
   LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
 ```
 
-- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum app; a varredura de segredos é o único gate que roda no PR.
+- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e o workflow `gintama-genius.yml` roda lint, testes e build apenas quando `tools/gintama-genius/**` muda.
 - **Lockfile por app:** nenhum lockfile fica na raiz; cada pasta usa o gerenciador que declara, e cinco delas não têm lockfile.
 
 ## Gates de CI
@@ -139,6 +148,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | Workflow | Quando | O que checa |
 |----------|--------|-------------|
 | `validate.yml` | PR e push em `main` | Reusable `juninmd/base-actions` `reusable-validate.yml` (action `validate-pr`): varredura de segredos no intervalo do PR. Os passos Node (install, build, lint, test, audit) só rodam se existir `package.json` na raiz; como não existe, **não cobrem nenhum app** |
+| `gintama-genius.yml` | PR e push em `main` com mudanças em `tools/gintama-genius/**`, manual | Instala dependências do app web (`gintama-genius-web/`) e roda `lint`, `vitest run` e `build` com Node 22 e pnpm 9 |
 | `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` |
 | `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` |
 
