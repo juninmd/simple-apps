@@ -1,11 +1,12 @@
 # AGENTS.md
 
-Monorepo of 14 small Expo / React Native apps (Expo SDK 58, React Native 0.88, TypeScript 6.0). Each `app-*/` folder is independent, with its own `package.json` and lockfile. There is no root `package.json`.
+Monorepo of 14 small Expo / React Native apps (Expo SDK 58, React Native 0.88, TypeScript 6.0) plus `tools/` utilities and web games, including Gintama Genius in `tools/gintama-genius/`. Each `app-*/` folder is independent, with its own `package.json` and lockfile. There is no root `package.json`.
 
 ## Stack
 
 - Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6.0 (strict)
 - Exception: `app-daily-affirmations` uses plain React Native 0.71
+- `tools/gintama-genius/gintama-genius-web`: React 19, Vite, TypeScript, Phaser 4, Vitest + Testing Library (legacy VB.NET WinForms desktop app in `Gintama Genius/`, not built in CI)
 - Node.js 22
 - Package managers: pnpm in most apps, yarn 1.22 in `app-strobe-light`. Read the `packageManager` field and the lockfile of the app you touch.
 
@@ -17,13 +18,14 @@ Run every command inside the app folder, for example `cd app-tally-counter`:
 - Start: `pnpm start` (`expo start`). Also `android`, `ios`, `web` where the script exists
 - Test: `pnpm test` (Jest / jest-expo) only in apps that define it: color-palette, decision-roulette, morse-code-flasher, reaction-trainer, tally-counter, tip-splitter, unit-converter-pro, voice-vault, zen-breather
 - Lint and format: only where the app defines the script. Check its `package.json`
+- Gintama Genius web (inside `tools/gintama-genius/gintama-genius-web`): `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run build`, `pnpm dev`
 - Do not assume a command at the root. `npm test` at the root does not exist
 
 ## Structure
 
 - `app-*/`: one app each. Some have their own `AGENTS.md`, `GEMINI.md` or `README.md`
-- `tools/`: CLIs and experiments with their own README (for example `tools/br-tools/pixkey-cli`). Not part of root CI
-- `.github/workflows/`: root CI. `validate.yml` (reusable from `juninmd/base-actions`, secret scan) and `security.yml`
+- `tools/`: CLIs, experiments and web games with their own README (for example `tools/br-tools/pixkey-cli`, `tools/jogo-da-velha`, `tools/gintama-genius`). `tools/gintama-genius` includes the active web app in `gintama-genius-web/`, Dockerfile/nginx and legacy VB.NET files
+- `.github/workflows/`: root CI. `validate.yml` (reusable from `juninmd/base-actions`, secret scan), `security.yml`, `sast.yml`, and `gintama-genius.yml` (path-filtered to `tools/gintama-genius/**`, runs lint/test/build)
 - Workflows under `app-*/.github/` do not run from the root
 
 ## Conventions
@@ -34,7 +36,7 @@ Run every command inside the app folder, for example `cd app-tally-counter`:
 
 ## Gotchas
 
-- Root CI does not run app tests or lint. `validate.yml` has no Node steps, because there is no root `package.json`. Only the secret scan runs.
+- Root CI does not run app tests or lint. `validate.yml` has no Node steps, because there is no root `package.json`. Only the secret scan runs, plus the path-filtered `gintama-genius.yml` workflow for `tools/gintama-genius/**`.
 - Lockfiles: none in `app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`. Do not hand-edit lockfiles.
 - Do not commit `.env`, keys or secrets.
 - Agent output logs (`*.log`) and `.jules/` folders are not source. They are git-ignored at the root.
