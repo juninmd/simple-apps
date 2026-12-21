@@ -133,7 +133,11 @@ flowchart LR
   VP --> SEC["Varredura de segredos"]
   VP -.->|"passos Node: só com package.json na raiz (não existe)"| NODE["install, build, lint, test, audit"]
   PUSH["Push em main"] --> SECW[".github/workflows/security.yml"]
+  SECW --> RSEC["base-actions reusable-security-scan.yml"]
   PUSH --> SAST[".github/workflows/sast.yml"]
+  SAST --> RSAST["base-actions reusable-sast.yml"]
+  EV["issues, PRs, reviews, comentários ou manual"] --> CS[".github/workflows/comments-scan.yml"]
+  CS --> RC["base-actions reusable-comments-scan.yml"]
   APP["app-*/package.json"] --> SC["scripts start, test, lint, format"]
   LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
 ```
@@ -148,9 +152,12 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | Workflow | Quando | O que checa |
 |----------|--------|-------------|
 | `validate.yml` | PR e push em `main` | Reusable `juninmd/base-actions` `reusable-validate.yml` (action `validate-pr`): varredura de segredos no intervalo do PR. Os passos Node (install, build, lint, test, audit) só rodam se existir `package.json` na raiz; como não existe, **não cobrem nenhum app** |
-| `gintama-genius.yml` | PR e push em `main` com mudanças em `tools/gintama-genius/**`, manual | Instala dependências do app web (`gintama-genius-web/`) e roda `lint`, `vitest run` e `build` com Node 22 e pnpm 9 |
-| `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` |
-| `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` |
+| `gintama-genius.yml` | PR e push em `main` com mudanças em `tools/gintama-genius/**`, manual | Instala dependências do app web (`gintama-genius-web/`) e roda `lint`, `vitest run` e `build` com Node 22 e pnpm 9; actions de terceiros fixadas por SHA |
+| `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog no histórico git), com `permissions: contents: read` |
+| `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` (TruffleHog, Trivy, Semgrep e zizmor) |
+| `comments-scan.yml` | `issues`, `issue_comment`, `pull_request_review`, `pull_request_review_comment` e manual (sem cron) | Reusable `reusable-comments-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog em issues, PRs, reviews e comentários) com `contents: read`, `issues: read` e `pull-requests: read` |
+
+Os workflows da raiz chamam os guardrails do `juninmd/base-actions` sempre por `@main` (validate, security-scan, sast e comments-scan). O release-drafter não está configurado na raiz; os `release-drafter.yml` dentro de `app-*/.github/` não são executados pelo GitHub neste monorepo.
 
 Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.) ficam em subpastas e não são executados pelo GitHub neste repositório.
 
