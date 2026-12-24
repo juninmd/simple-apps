@@ -59,7 +59,7 @@ pnpm start                         # expo start (também: android, ios, web)
 | `app-decision-roulette` | Roleta para decisões aleatórias | pnpm | `test`, `lint`, `format`, `e2e` (Maestro) |
 | `app-hydration-tracker` | Monitoramento de ingestão de água | sem lockfile | `start`, `android`, `ios`, `web` |
 | `app-morse-code-flasher` | Conversor e piscador de código Morse | pnpm | `test`, `lint` |
-| `app-pomodoro-focus` | Timer Pomodoro para foco | sem lockfile | `lint` |
+| `app-pomodoro-focus` | Timer Pomodoro para foco | sem lockfile | `test`, `lint` |
 | `app-reaction-trainer` | Treinador de tempo de reação | pnpm | `test`, `lint`, `format` |
 | `app-simple-bmi` | Calculadora de IMC | sem lockfile | `start`, `android`, `ios`, `web` |
 | `app-strobe-light` | Efeito de luz estroboscópica | sem lockfile (yarn 1.22 em `packageManager`) | `start`, `android`, `ios`, `web` |
