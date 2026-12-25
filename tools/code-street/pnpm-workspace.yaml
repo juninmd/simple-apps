@@ -1,0 +1,14 @@
+overrides:
+  tar: 8.1.10
+  ws: 8.23.3
+  picomatch@4.0.3: 4.0.7
+  es-toolkit: 1.53.1
+  cross-spawn: ^7.1.1
+onlyBuiltDependencies:
+  - sqlite3
+  - esbuild
+allowBuilds:
+  sqlite3: true
+  esbuild: true
+  unrs-resolver: true
+  protobufjs: false
