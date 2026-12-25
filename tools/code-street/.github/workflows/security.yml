@@ -1,0 +1,18 @@
+name: Security Scan
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    uses: juninmd/base-actions/.github/workflows/reusable-security-scan.yml@main
