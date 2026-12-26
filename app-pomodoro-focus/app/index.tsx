@@ -1,61 +1,42 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Vibration } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, StyleSheet, Text, View, TouchableOpacity, Vibration } from 'react-native';
+import { readTimer, stoppedAt, toggleTimer } from '../src/timer';
 
 export default function App() {
-    const [minutes, setMinutes] = useState(25);
-    const [seconds, setSeconds] = useState(0);
-    const [isActive, setIsActive] = useState(false);
-    const [mode, setMode] = useState('focus'); // focus | break
-
-    const toggleMode = () => {
-        setIsActive(false);
-        if (mode === 'focus') {
-            setMode('break');
-            setMinutes(5);
-            setSeconds(0);
-        } else {
-            setMode('focus');
-            setMinutes(25);
-            setSeconds(0);
-        }
-    };
+    const [timer, setTimer] = useState(() => stoppedAt('focus'));
+    const { mode, remaining } = timer;
+    const isActive = timer.endAt !== null;
 
     useEffect(() => {
-        let interval: NodeJS.Timeout | null = null;
-        if (isActive) {
-            interval = setInterval(() => {
-                if (seconds === 0) {
-                    if (minutes === 0) {
-                        // Timer Done
-                        Vibration.vibrate();
-                        toggleMode();
-                    } else {
-                        setMinutes(minutes - 1);
-                        setSeconds(59);
-                    }
-                } else {
-                    setSeconds(seconds - 1);
-                }
-            }, 1000);
-        } else if (!isActive && seconds !== 0) {
-            if (interval) clearInterval(interval);
-        }
-        return () => { if (interval) clearInterval(interval) };
-    }, [isActive, seconds, minutes]);
+        if (!isActive) return;
+        const refresh = () => setTimer(current => readTimer(current, Date.now()));
+        const interval = setInterval(refresh, 1000);
+        // JavaScript timers stop while the app is in the background: catch up on return.
+        const subscription = AppState.addEventListener('change', refresh);
+        return () => {
+            clearInterval(interval);
+            subscription.remove();
+        };
+    }, [isActive]);
 
-    const toggleTimer = () => setIsActive(!isActive);
-    const reset = () => {
-        setIsActive(false);
-        setMinutes(mode === 'focus' ? 25 : 5);
-        setSeconds(0);
-    };
+    const lastMode = useRef(mode);
+    useEffect(() => {
+        if (lastMode.current === mode) return;
+        lastMode.current = mode;
+        Vibration.vibrate();
+    }, [mode]);
+
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+    const toggle = () => setTimer(current => toggleTimer(current, Date.now()));
+    const reset = () => setTimer(current => stoppedAt(current.mode));
 
     return (
         <View style={[styles.container, { backgroundColor: mode === 'focus' ? '#ff8a80' : '#b9f6ca' }]}>
             <Text style={styles.title}>{mode === 'focus' ? 'Focus Time' : 'Break Time'}</Text>
             <Text style={styles.timer}>{`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`}</Text>
 
-            <TouchableOpacity style={styles.button} onPress={toggleTimer}>
+            <TouchableOpacity style={styles.button} onPress={toggle}>
                 <Text style={styles.buttonText}>{isActive ? 'PAUSE' : 'START'}</Text>
             </TouchableOpacity>
 

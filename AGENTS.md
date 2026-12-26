@@ -18,7 +18,7 @@ Run every command inside the app folder, for example `cd app-tally-counter`:
 
 - Install: `pnpm install` (or the manager the app declares)
 - Start: `pnpm start` (`expo start`). Also `android`, `ios`, `web` where the script exists
-- Test: `pnpm test` (Jest / jest-expo) only in apps that define it: color-palette, decision-roulette, morse-code-flasher, reaction-trainer, tally-counter, tip-splitter, unit-converter-pro, voice-vault, zen-breather
+- Test: `pnpm test` (Jest / jest-expo) only in apps that define it: color-palette, decision-roulette, morse-code-flasher, reaction-trainer, tally-counter, tip-splitter, unit-converter-pro, voice-vault, zen-breather. `app-pomodoro-focus` runs the same command with Node's built-in runner (Node 22.18+, no Jest)
 - Lint and format: only where the app defines the script. Check its `package.json`
 - Gintama Genius web (inside `tools/gintama-genius/gintama-genius-web`): `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run build`, `pnpm dev`
 - CodeStreet (inside `tools/code-street`): `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm build`, `pnpm server`, `pnpm dev`
