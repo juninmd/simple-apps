@@ -12,19 +12,21 @@ import {
   SafeAreaView,
   Platform
 } from 'react-native';
-import { calculateTip, parseAmount, TipResult } from './src/logic';
+import { calculateTip, describeSplit, parseAmount, TipResult } from './src/logic';
 
 export default function App() {
   const [bill, setBill] = useState('');
   const [tipPct, setTipPct] = useState(15);
   const [people, setPeople] = useState(1);
   const [result, setResult] = useState<TipResult | null>(null);
+  const [splitNote, setSplitNote] = useState<string | null>(null);
 
   const calculate = () => {
     Keyboard.dismiss();
     const b = parseAmount(bill);
     const res = calculateTip(b, tipPct, people);
     setResult(res);
+    setSplitNote(res && describeSplit(res, people));
   };
 
   return (
@@ -127,6 +129,7 @@ export default function App() {
                 <View style={{ alignItems: 'center', marginTop: 10 }}>
                   <Text style={styles.resultLabelLarge}>AMOUNT PER PERSON</Text>
                   <Text style={styles.resultValueLarge}>${result.perPerson}</Text>
+                  {!!splitNote && <Text style={styles.splitNote}>{splitNote}</Text>}
                 </View>
               </View>
             )}
@@ -392,6 +395,13 @@ const styles = StyleSheet.create({
     fontSize: 48,
     fontWeight: '900',
     color: '#112117',
+  },
+  splitNote: {
+    marginTop: 4,
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#112117',
+    textAlign: 'center',
   },
   adContainer: {
     padding: 16,
