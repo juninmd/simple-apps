@@ -1,0 +1,20 @@
+name: Security Scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    uses: juninmd/base-actions/.github/workflows/reusable-security-scan.yml@main
+    with:
+      fail-on-findings: true
+      trufflehog: true
+      trufflehog-verify: true
