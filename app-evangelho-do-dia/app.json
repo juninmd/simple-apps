@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Evangelho do Dia",
+    "slug": "evangelho-do-dia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#7E181E"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#7E181E"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "lang": "pt-BR",
+      "themeColor": "#7E181E",
+      "description": "Evangelho, meditação, oração e propósito do dia, com narração em áudio."
+    }
+  }
+}
