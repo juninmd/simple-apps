@@ -91,6 +91,7 @@ Além dos apps móveis, `tools/` reúne utilitários e jogos web, cada um com RE
 | `tools/minesweep` | Campo minado no navegador, sem dependências | JavaScript |
 | `tools/nfc-this-week` | Lê recibos NFC-e e divide a conta, 100% local | React/Vite/TypeScript |
 | `tools/notify-hub` | Gateway de notificações com fan-out para Telegram, Discord e webhooks | Bun/TypeScript |
+| `tools/quake-api` | API REST que interpreta logs de Quake 3 Arena e devolve partidas, jogadores e kills em JSON | Node.js/Express/Mocha |
 | `tools/release-orchestrator` | Agenda releases, publica tags, faz rollback e notifica | TypeScript/Node.js |
 | `tools/saude-diaria` | Digest diário de saúde (RSS + IA + Telegram) | Bun/TypeScript |
 
@@ -123,6 +124,16 @@ uv run flake8 src tests
 uv run pyright src
 uv run pytest
 uv build
+```
+
+O `tools/quake-api` expõe uma API REST Node/Express que lê logs de Quake 3 Arena e responde
+`GET /api/v1/games`, `GET /api/v1/games/:game` e `/health`. Para rodar localmente:
+
+```bash
+cd tools/quake-api
+pnpm install --frozen-lockfile
+pnpm test
+pnpm start          # API em http://localhost:4500
 ```
 
 Sub-utilitários em `tools/br-tools/`:
@@ -166,9 +177,11 @@ flowchart LR
   APP["app-*/package.json"] --> SC["scripts start, test, lint, format"]
   LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
   TOOLS["tools/gintama-genius/**, tools/code-street/** e tools/confluence-summarizer/**"] --> TW[".github/workflows/gintama-genius.yml, code-street.yml e confluence-summarizer.yml"]
+  QUAKE["tools/quake-api/**"] --> QW[".github/workflows/quake-api.yml"]
 ```
 
 - **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml`, `code-street.yml` e `confluence-summarizer.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
+- **QuakeAPI:** o workflow `quake-api.yml` roda instalação, checagem de sintaxe, testes e verificação de carga apenas quando `tools/quake-api/**` muda.
 - **Lockfile por app:** nenhum lockfile fica na raiz; cada pasta usa o gerenciador que declara, e cinco delas não têm lockfile.
 
 ## Gates de CI
@@ -181,13 +194,14 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | `gintama-genius.yml` | PR e push em `main` com mudanças em `tools/gintama-genius/**`, manual | Instala dependências do app web (`gintama-genius-web/`) e roda `lint`, `vitest run` e `build` com Node 22 e pnpm 9; actions de terceiros fixadas por SHA |
 | `code-street.yml` | PR e push em `main` com mudanças em `tools/code-street/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Jest) e `pnpm build` (Vite) com Node 22; actions de terceiros fixadas por SHA |
 | `confluence-summarizer.yml` | PR e push em `main` com mudanças em `tools/confluence-summarizer/**`, manual | Instala dependências com `uv sync --frozen` e roda `flake8 src tests`, `pyright src`, `pytest` e `uv build`; actions de terceiros fixadas por SHA |
+| `quake-api.yml` | PR e push em `main` com mudanças em `tools/quake-api/**`, manual | Instala dependências com pnpm 10, checa sintaxe, roda `pnpm test` (Mocha) e verifica a carga do app com Node 22; actions de terceiros fixadas por SHA |
 | `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog no histórico git), com `permissions: contents: read` |
 | `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` (TruffleHog, Trivy, Semgrep e zizmor) |
 | `comments-scan.yml` | `issues`, `issue_comment`, `pull_request_review`, `pull_request_review_comment` e manual (sem cron) | Reusable `reusable-comments-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog em issues, PRs, reviews e comentários) com `contents: read`, `issues: read` e `pull-requests: read` |
 
 Os workflows da raiz chamam os guardrails do `juninmd/base-actions` sempre por `@main` (validate, security-scan, sast e comments-scan). O release-drafter não está configurado na raiz; os `release-drafter.yml` dentro de `app-*/.github/` não são executados pelo GitHub neste monorepo.
 
-Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/` e de `tools/confluence-summarizer/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório.
+Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/` e de `tools/confluence-summarizer/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório. Os workflows em `tools/quake-api/.github/` também ficam em subpastas e não são executados pelo GitHub.
 
 ## Configuração
 
@@ -213,6 +227,7 @@ Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). N
 
 - Testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
 - Workflows em `app-*/.github/`, `tools/code-street/.github/` e `tools/confluence-summarizer/.github/` não são executados pelo GitHub neste repositório.
+- Workflows em `tools/quake-api/.github/` também não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.
 - `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 58 dos demais apps; seu script `test` existe, mas o repositório não contém testes para ele.
 - Nenhum `package.json` define script `build`. A geração de APK fica em `build-apk.yml`, dentro de cada app que o tem, e não é executada aqui.
