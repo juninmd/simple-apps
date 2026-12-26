@@ -237,7 +237,7 @@ Não há comando de teste, lint ou build na raiz. Um build de APK/EAS não é de
 
 ## Contribuição
 
-Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). Dez dos 15 apps têm `CONTRIBUTING.md` na própria pasta.
+Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). Nove dos 15 apps têm `CONTRIBUTING.md` na própria pasta.
 
 ## Limitações conhecidas
 
