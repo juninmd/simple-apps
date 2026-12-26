@@ -1,0 +1,37 @@
+{
+  "name": "quakeapi",
+  "version": "1.0.0",
+  "description": "Servi\u00e7o de consulta de logs Quake 3.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "mocha ./test/index.js ./test/cache.js ./test/startup.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juninmd/QuakeAPI.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/juninmd/QuakeAPI/issues"
+  },
+  "homepage": "https://github.com/juninmd/QuakeAPI#readme",
+  "devDependencies": {
+    "mocha": "^12.0.3",
+    "should": "^13.2.3",
+    "supertest": "^7.3.2"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "morgan": "^1.12.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "forwarded": ">=0.1.2 <1.0.0",
+      "morgan": ">=1.9.1 <2.0.0",
+      "qs": ">=6.16.0 <7.0.0"
+    }
+  },
+  "packageManager": "pnpm@10.34.5"
+}
