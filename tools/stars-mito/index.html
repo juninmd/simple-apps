@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/assets/icon/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="The Myth Awakens, jogo para navegador." />
+    <meta name="theme-color" content="#000000" />
+    <title>The Myth Awakens</title>
+  </head>
+  <body class="bg-black m-0 p-0 overflow-hidden">
+    <noscript><p style="color:#fff;background:#000;padding:1rem;margin:0">Este jogo precisa de JavaScript habilitado.</p><style>#boot-loader { display: none !important }</style></noscript>
+    <!-- Sai no fim do BootScene. Estilo aqui para aparecer antes de qualquer arquivo chegar. -->
+    <p id="boot-loader" role="status" style="position:fixed;inset:0;margin:0;display:grid;place-items:center;background:#07122e;color:#ffdf00;font:bold 24px 'Trebuchet MS',Verdana,Arial,sans-serif">Carregando…</p>
+    <div id="game-container" class="w-full h-dvh"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

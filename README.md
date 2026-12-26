@@ -94,6 +94,7 @@ Além dos apps móveis, `tools/` reúne utilitários e jogos web, cada um com RE
 | `tools/quake-api` | API REST que interpreta logs de Quake 3 Arena e devolve partidas, jogadores e kills em JSON | Node.js/Express/Mocha |
 | `tools/release-orchestrator` | Agenda releases, publica tags, faz rollback e notifica | TypeScript/Node.js |
 | `tools/saude-diaria` | Digest diário de saúde (RSS + IA + Telegram) | Bun/TypeScript |
+| `tools/stars-mito` | Shooter vertical no navegador com Phaser 3 sobre marcos brasileiros, hangar, skins e upgrades | Phaser 3/Vite/TypeScript |
 | `tools/upstream-radar` | Watchlist das dependências usadas nos seus repos, releases com risco e digest no Telegram (MCP somente leitura) | Bun/TypeScript |
 
 O `tools/gintama-genius` preserva a pasta `gintama-genius-web/` (app web ativo) e a pasta `Gintama Genius/` (VB.NET WinForms legado). Para rodar localmente:
@@ -113,6 +114,17 @@ pnpm install --frozen-lockfile
 pnpm test
 pnpm build
 pnpm server        # API + interface em http://localhost:3000
+```
+
+O `tools/stars-mito` é um shooter vertical com Phaser 3, Vite e TypeScript, com testes Vitest. Para
+rodar localmente:
+
+```bash
+cd tools/stars-mito
+pnpm install --frozen-lockfile
+pnpm test
+pnpm run build
+pnpm run preview   # build em http://localhost:4173
 ```
 
 O `tools/confluence-summarizer` traz API FastAPI, CLI (`python -m src.cli`) e pipeline de
@@ -188,12 +200,12 @@ flowchart LR
   CS --> RC["base-actions reusable-comments-scan.yml"]
   APP["app-*/package.json"] --> SC["scripts start, test, lint, format"]
   LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
-  TOOLS["tools/gintama-genius/**, tools/code-street/** e tools/confluence-summarizer/**"] --> TW[".github/workflows/gintama-genius.yml, code-street.yml e confluence-summarizer.yml"]
+  TOOLS["tools/gintama-genius/**, tools/code-street/**, tools/confluence-summarizer/** e tools/stars-mito/**"] --> TW[".github/workflows/gintama-genius.yml, code-street.yml, confluence-summarizer.yml e stars-mito.yml"]
   QUAKE["tools/quake-api/**"] --> QW[".github/workflows/quake-api.yml"]
   UP["tools/upstream-radar/**"] --> UW[".github/workflows/upstream-radar.yml"]
 ```
 
-- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml`, `code-street.yml` e `confluence-summarizer.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
+- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml`, `code-street.yml`, `confluence-summarizer.yml` e `stars-mito.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
 - **QuakeAPI:** o workflow `quake-api.yml` roda instalação, checagem de sintaxe, testes e verificação de carga apenas quando `tools/quake-api/**` muda.
 - **Upstream Radar:** o workflow `upstream-radar.yml` roda `bun install --frozen-lockfile` e `bun run test` (testes + typecheck) apenas quando `tools/upstream-radar/**` muda.
 - **Lockfile por app:** nenhum lockfile fica na raiz; cada pasta usa o gerenciador que declara, e cinco delas não têm lockfile.
@@ -209,6 +221,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | `code-street.yml` | PR e push em `main` com mudanças em `tools/code-street/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Jest) e `pnpm build` (Vite) com Node 22; actions de terceiros fixadas por SHA |
 | `confluence-summarizer.yml` | PR e push em `main` com mudanças em `tools/confluence-summarizer/**`, manual | Instala dependências com `uv sync --frozen` e roda `flake8 src tests`, `pyright src`, `pytest` e `uv build`; actions de terceiros fixadas por SHA |
 | `quake-api.yml` | PR e push em `main` com mudanças em `tools/quake-api/**`, manual | Instala dependências com pnpm 10, checa sintaxe, roda `pnpm test` (Mocha) e verifica a carga do app com Node 22; actions de terceiros fixadas por SHA |
+| `stars-mito.yml` | PR e push em `main` com mudanças em `tools/stars-mito/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Vitest) e `pnpm run build` (tsc + Vite) com Node 22; actions de terceiros fixadas por SHA |
 | `upstream-radar.yml` | PR e push em `main` com mudanças em `tools/upstream-radar/**`, manual | Instala dependências com Bun 1.4.4 (`--frozen-lockfile`) e roda `bun run test` (`bun test` + `tsc --noEmit`); actions de terceiros fixadas por SHA |
 | `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog no histórico git), com `permissions: contents: read` |
 | `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` (TruffleHog, Trivy, Semgrep e zizmor) |
@@ -216,7 +229,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 
 Os workflows da raiz chamam os guardrails do `juninmd/base-actions` sempre por `@main` (validate, security-scan, sast e comments-scan). O release-drafter não está configurado na raiz; os `release-drafter.yml` dentro de `app-*/.github/` não são executados pelo GitHub neste monorepo.
 
-Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/` e de `tools/confluence-summarizer/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório. Os workflows em `tools/quake-api/.github/` também ficam em subpastas e não são executados pelo GitHub. Os workflows em `tools/upstream-radar/.github/` também ficam em subpastas e não são executados pelo GitHub neste repositório.
+Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/`, de `tools/confluence-summarizer/.github/` e de `tools/stars-mito/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório. Os workflows em `tools/quake-api/.github/` também ficam em subpastas e não são executados pelo GitHub. Os workflows em `tools/upstream-radar/.github/` também ficam em subpastas e não são executados pelo GitHub neste repositório.
 
 ## Configuração
 
@@ -241,7 +254,7 @@ Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). N
 ## Limitações conhecidas
 
 - Testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
-- Workflows em `app-*/.github/`, `tools/code-street/.github/` e `tools/confluence-summarizer/.github/` não são executados pelo GitHub neste repositório.
+- Workflows em `app-*/.github/`, `tools/code-street/.github/`, `tools/confluence-summarizer/.github/` e `tools/stars-mito/.github/` não são executados pelo GitHub neste repositório.
 - Workflows em `tools/quake-api/.github/` também não são executados pelo GitHub neste repositório.
 - Workflows em `tools/upstream-radar/.github/` também não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.
