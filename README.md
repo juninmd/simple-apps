@@ -79,6 +79,7 @@ Além dos apps móveis, `tools/` reúne utilitários e jogos web, cada um com RE
 |-------|-----------|-------|
 | `tools/backup-sentinel` | Copia o SQLite dos pods e valida a cópia com integrity_check e contagem de linhas | Bun/TypeScript |
 | `tools/code-street` | Bolsa simulada de features (IPO, trading, opções, ETFs, PWA) com API Express + SQLite | React/Vite/JavaScript + Express/SQLite |
+| `tools/confluence-summarizer` | Backup, curadoria e refino de documentação do Confluence com agentes de IA | Python/FastAPI/PostgreSQL (pgvector) |
 | `tools/cron-sentinel` | Dead-man's switch para jobs agendados, com alerta no Telegram | Bun/TypeScript |
 | `tools/extract-acts` | Converte transcrições de reunião em listas de tarefas no terminal | TypeScript |
 | `tools/gate` | Forward-auth do Traefik com senha, TOTP opcional e cookie SSO assinado | Bun/TypeScript |
@@ -124,6 +125,18 @@ pnpm run build
 pnpm run preview   # build em http://localhost:4173
 ```
 
+O `tools/confluence-summarizer` traz API FastAPI, CLI (`python -m src.cli`) e pipeline de
+backup/curadoria/refino em Python com `uv`. Para rodar localmente:
+
+```bash
+cd tools/confluence-summarizer
+uv sync --frozen
+uv run flake8 src tests
+uv run pyright src
+uv run pytest
+uv build
+```
+
 Sub-utilitários em `tools/br-tools/`:
 
 | Pasta | Descrição | Stack |
@@ -164,10 +177,10 @@ flowchart LR
   CS --> RC["base-actions reusable-comments-scan.yml"]
   APP["app-*/package.json"] --> SC["scripts start, test, lint, format"]
   LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
-  TOOLS["tools/gintama-genius/**, tools/code-street/** e tools/stars-mito/**"] --> TW[".github/workflows/gintama-genius.yml, code-street.yml e stars-mito.yml"]
+  TOOLS["tools/gintama-genius/**, tools/code-street/**, tools/confluence-summarizer/** e tools/stars-mito/**"] --> TW[".github/workflows/gintama-genius.yml, code-street.yml, confluence-summarizer.yml e stars-mito.yml"]
 ```
 
-- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml`, `code-street.yml` e `stars-mito.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
+- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml`, `code-street.yml`, `confluence-summarizer.yml` e `stars-mito.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
 - **Lockfile por app:** nenhum lockfile fica na raiz; cada pasta usa o gerenciador que declara, e cinco delas não têm lockfile.
 
 ## Gates de CI
@@ -179,6 +192,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | `validate.yml` | PR e push em `main` | Reusable `juninmd/base-actions` `reusable-validate.yml` (action `validate-pr`): varredura de segredos no intervalo do PR. Os passos Node (install, build, lint, test, audit) só rodam se existir `package.json` na raiz; como não existe, **não cobrem nenhum app** |
 | `gintama-genius.yml` | PR e push em `main` com mudanças em `tools/gintama-genius/**`, manual | Instala dependências do app web (`gintama-genius-web/`) e roda `lint`, `vitest run` e `build` com Node 22 e pnpm 9; actions de terceiros fixadas por SHA |
 | `code-street.yml` | PR e push em `main` com mudanças em `tools/code-street/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Jest) e `pnpm build` (Vite) com Node 22; actions de terceiros fixadas por SHA |
+| `confluence-summarizer.yml` | PR e push em `main` com mudanças em `tools/confluence-summarizer/**`, manual | Instala dependências com `uv sync --frozen` e roda `flake8 src tests`, `pyright src`, `pytest` e `uv build`; actions de terceiros fixadas por SHA |
 | `stars-mito.yml` | PR e push em `main` com mudanças em `tools/stars-mito/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Vitest) e `pnpm run build` (tsc + Vite) com Node 22; actions de terceiros fixadas por SHA |
 | `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog no histórico git), com `permissions: contents: read` |
 | `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` (TruffleHog, Trivy, Semgrep e zizmor) |
@@ -186,7 +200,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 
 Os workflows da raiz chamam os guardrails do `juninmd/base-actions` sempre por `@main` (validate, security-scan, sast e comments-scan). O release-drafter não está configurado na raiz; os `release-drafter.yml` dentro de `app-*/.github/` não são executados pelo GitHub neste monorepo.
 
-Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), `tools/code-street/.github/` e `tools/stars-mito/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório.
+Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/`, de `tools/confluence-summarizer/.github/` e de `tools/stars-mito/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório.
 
 ## Configuração
 
@@ -211,7 +225,7 @@ Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). N
 ## Limitações conhecidas
 
 - Testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
-- Workflows em `app-*/.github/`, `tools/code-street/.github/` e `tools/stars-mito/.github/` não são executados pelo GitHub neste repositório.
+- Workflows em `app-*/.github/`, `tools/code-street/.github/`, `tools/confluence-summarizer/.github/` e `tools/stars-mito/.github/` não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.
 - `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 58 dos demais apps; seu script `test` existe, mas o repositório não contém testes para ele.
 - Nenhum `package.json` define script `build`. A geração de APK fica em `build-apk.yml`, dentro de cada app que o tem, e não é executada aqui.
