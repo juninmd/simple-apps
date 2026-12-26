@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Monorepo of 14 small Expo / React Native apps (Expo SDK 58, React Native 0.88, TypeScript 6.0) plus `tools/` utilities and web projects, including Gintama Genius in `tools/gintama-genius/`, CodeStreet in `tools/code-street/` and QuakeAPI in `tools/quake-api/`. Each `app-*/` folder is independent, with its own `package.json` and lockfile. There is no root `package.json`.
+Monorepo of 14 small Expo / React Native apps (Expo SDK 58, React Native 0.88, TypeScript 6.0) plus `tools/` utilities and web projects, including Gintama Genius in `tools/gintama-genius/`, CodeStreet in `tools/code-street/`, Confluence Summarizer in `tools/confluence-summarizer/` and QuakeAPI in `tools/quake-api/`. Each `app-*/` folder is independent, with its own `package.json` and lockfile. There is no root `package.json`.
 
 ## Stack
 
@@ -8,6 +8,7 @@ Monorepo of 14 small Expo / React Native apps (Expo SDK 58, React Native 0.88, T
 - Exception: `app-daily-affirmations` uses plain React Native 0.71
 - `tools/gintama-genius/gintama-genius-web`: React 19, Vite, TypeScript, Phaser 4, Vitest + Testing Library (legacy VB.NET WinForms desktop app in `Gintama Genius/`, not built in CI)
 - `tools/code-street`: React 19, Vite, Tailwind CSS v4, Express 5 + SQLite3, Jest + Testing Library + Supertest; PWA
+- `tools/confluence-summarizer`: Python 3.11+, FastAPI, PostgreSQL + pgvector, uv, pytest, flake8, pyright (strict); CLI via `python -m src.cli`
 - `tools/quake-api`: Node.js, Express 5, morgan, Mocha + should + supertest
 - Node.js 22
 - Package managers: pnpm in most apps, yarn 1.22 in `app-strobe-light`. Read the `packageManager` field and the lockfile of the app you touch.
@@ -22,15 +23,16 @@ Run every command inside the app folder, for example `cd app-tally-counter`:
 - Lint and format: only where the app defines the script. Check its `package.json`
 - Gintama Genius web (inside `tools/gintama-genius/gintama-genius-web`): `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run build`, `pnpm dev`
 - CodeStreet (inside `tools/code-street`): `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm build`, `pnpm server`, `pnpm dev`
+- Confluence Summarizer (inside `tools/confluence-summarizer`): `uv sync --frozen`, `uv run flake8 src tests`, `uv run pyright src`, `uv run pytest`, `uv build`
 - QuakeAPI (inside `tools/quake-api`): `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm start`
 - Do not assume a command at the root. `npm test` at the root does not exist
 
 ## Structure
 
 - `app-*/`: one app each. Some have their own `AGENTS.md`, `GEMINI.md` or `README.md`
-- `tools/`: CLIs, experiments and web projects with their own README (for example `tools/br-tools/pixkey-cli`, `tools/jogo-da-velha`, `tools/gintama-genius`, `tools/code-street`, `tools/quake-api`). `tools/gintama-genius` includes the active web app in `gintama-genius-web/`, Dockerfile/nginx and legacy VB.NET files; `tools/code-street` includes its React/Vite frontend and Express/SQLite backend; `tools/quake-api` includes the Express log parser API, sample logs and Mocha tests
-- `.github/workflows/`: root CI. `validate.yml` (reusable from `juninmd/base-actions`, secret scan), `security.yml`, `sast.yml`, `gintama-genius.yml` (path-filtered to `tools/gintama-genius/**`, runs lint/test/build), `code-street.yml` (path-filtered to `tools/code-street/**`, runs test/build) and `quake-api.yml` (path-filtered to `tools/quake-api/**`, runs syntax check, test and load check)
-- Workflows under `app-*/.github/`, `tools/code-street/.github/` and `tools/quake-api/.github/` do not run from the root
+- `tools/`: CLIs, experiments and web projects with their own README (for example `tools/br-tools/pixkey-cli`, `tools/jogo-da-velha`, `tools/gintama-genius`, `tools/code-street`, `tools/confluence-summarizer`, `tools/quake-api`). `tools/gintama-genius` includes the active web app in `gintama-genius-web/`, Dockerfile/nginx and legacy VB.NET files; `tools/code-street` includes its React/Vite frontend and Express/SQLite backend; `tools/confluence-summarizer` includes its FastAPI app, CLI, Python package and nested `.github/`; `tools/quake-api` includes the Express log parser API, sample logs and Mocha tests
+- `.github/workflows/`: root CI. `validate.yml` (reusable from `juninmd/base-actions`, secret scan), `security.yml`, `sast.yml`, `gintama-genius.yml` (path-filtered to `tools/gintama-genius/**`, runs lint/test/build), `code-street.yml` (path-filtered to `tools/code-street/**`, runs test/build), `confluence-summarizer.yml` (path-filtered to `tools/confluence-summarizer/**`, runs install/lint/pyright/test/build) and `quake-api.yml` (path-filtered to `tools/quake-api/**`, runs syntax check, test and load check)
+- Workflows under `app-*/.github/`, `tools/code-street/.github/`, `tools/confluence-summarizer/.github/` and `tools/quake-api/.github/` do not run from the root
 
 ## Conventions
 
@@ -40,7 +42,7 @@ Run every command inside the app folder, for example `cd app-tally-counter`:
 
 ## Gotchas
 
-- Root CI does not run app tests or lint. `validate.yml` has no Node steps, because there is no root `package.json`. Only the secret scan runs, plus the path-filtered `gintama-genius.yml` workflow for `tools/gintama-genius/**`, `code-street.yml` for `tools/code-street/**` and `quake-api.yml` for `tools/quake-api/**`.
+- Root CI does not run app tests or lint. `validate.yml` has no Node steps, because there is no root `package.json`. Only the secret scan runs, plus the path-filtered `gintama-genius.yml` workflow for `tools/gintama-genius/**`, `code-street.yml` for `tools/code-street/**`, `confluence-summarizer.yml` for `tools/confluence-summarizer/**` and `quake-api.yml` for `tools/quake-api/**`.
 - Lockfiles: none in `app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`. Do not hand-edit lockfiles.
 - Do not commit `.env`, keys or secrets.
 - Agent output logs (`*.log`) and `.jules/` folders are not source. They are git-ignored at the root.
