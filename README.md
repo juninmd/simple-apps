@@ -97,6 +97,7 @@ Além dos apps móveis, `tools/` reúne utilitários e jogos web, cada um com RE
 | `tools/release-orchestrator` | Agenda releases, publica tags, faz rollback e notifica | TypeScript/Node.js |
 | `tools/saude-diaria` | Digest diário de saúde (RSS + IA + Telegram) | Bun/TypeScript |
 | `tools/stars-mito` | Shooter vertical no navegador com Phaser 3 sobre marcos brasileiros, hangar, skins e upgrades | Phaser 3/Vite/TypeScript |
+| `tools/upstream-radar` | Watchlist das dependências usadas nos seus repos, releases com risco e digest no Telegram (MCP somente leitura) | Bun/TypeScript |
 
 O `tools/gintama-genius` preserva a pasta `gintama-genius-web/` (app web ativo) e a pasta `Gintama Genius/` (VB.NET WinForms legado). Para rodar localmente:
 
@@ -150,6 +151,17 @@ pnpm test
 pnpm start          # API em http://localhost:4500
 ```
 
+O `tools/upstream-radar` monta uma watchlist das dependências usadas nos seus repos, acompanha
+releases com nota de risco e envia digest no Telegram, além de expor um servidor MCP somente
+leitura. Para rodar localmente:
+
+```bash
+cd tools/upstream-radar
+bun install --frozen-lockfile
+bun run test        # bun test + tsc --noEmit
+bun run demo        # watchlist, digest e auditoria com dados de exemplo, sem rede
+```
+
 Sub-utilitários em `tools/br-tools/`:
 
 | Pasta | Descrição | Stack |
@@ -194,10 +206,12 @@ flowchart LR
   EVA["app-evangelho-do-dia/**"] --> EWP[".github/workflows/evangelho-do-dia.yml"]
   TOOLS["tools/gintama-genius/**, tools/code-street/**, tools/confluence-summarizer/** e tools/stars-mito/**"] --> TW[".github/workflows/gintama-genius.yml, code-street.yml, confluence-summarizer.yml e stars-mito.yml"]
   QUAKE["tools/quake-api/**"] --> QW[".github/workflows/quake-api.yml"]
+  UP["tools/upstream-radar/**"] --> UW[".github/workflows/upstream-radar.yml"]
 ```
 
 - **Sem `package.json` na raiz:** o CI não instala nem testa a maioria dos `app-*`; a varredura de segredos roda sempre no PR, o workflow `apex-society.yml` cobre type-check/lint/testes/build web de `app-apex-society/**`, o workflow `evangelho-do-dia.yml` cobre typecheck/testes/build de `app-evangelho-do-dia/**`, e os workflows `gintama-genius.yml`, `code-street.yml`, `confluence-summarizer.yml` e `stars-mito.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
 - **QuakeAPI:** o workflow `quake-api.yml` roda instalação, checagem de sintaxe, testes e verificação de carga apenas quando `tools/quake-api/**` muda.
+- **Upstream Radar:** o workflow `upstream-radar.yml` roda `bun install --frozen-lockfile` e `bun run test` (testes + typecheck) apenas quando `tools/upstream-radar/**` muda.
 - **Lockfile por app:** nenhum lockfile fica na raiz; cada pasta usa o gerenciador que declara, e cinco delas não têm lockfile.
 
 ## Gates de CI
@@ -214,13 +228,14 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | `evangelho-do-dia.yml` | PR e push em `main` com mudanças em `app-evangelho-do-dia/**`, manual | Instala dependências com pnpm 10 e roda `pnpm typecheck`, `pnpm test` (Node test) e `pnpm build` (`expo export --platform web`) com Node 22; actions de terceiros fixadas por SHA |
 | `quake-api.yml` | PR e push em `main` com mudanças em `tools/quake-api/**`, manual | Instala dependências com pnpm 10, checa sintaxe, roda `pnpm test` (Mocha) e verifica a carga do app com Node 22; actions de terceiros fixadas por SHA |
 | `stars-mito.yml` | PR e push em `main` com mudanças em `tools/stars-mito/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Vitest) e `pnpm run build` (tsc + Vite) com Node 22; actions de terceiros fixadas por SHA |
+| `upstream-radar.yml` | PR e push em `main` com mudanças em `tools/upstream-radar/**`, manual | Instala dependências com Bun 1.4.4 (`--frozen-lockfile`) e roda `bun run test` (`bun test` + `tsc --noEmit`); actions de terceiros fixadas por SHA |
 | `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog no histórico git), com `permissions: contents: read` |
 | `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` (TruffleHog, Trivy, Semgrep e zizmor) |
 | `comments-scan.yml` | `issues`, `issue_comment`, `pull_request_review`, `pull_request_review_comment` e manual (sem cron) | Reusable `reusable-comments-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog em issues, PRs, reviews e comentários) com `contents: read`, `issues: read` e `pull-requests: read` |
 
 Os workflows da raiz chamam os guardrails do `juninmd/base-actions` sempre por `@main` (validate, security-scan, sast e comments-scan). O release-drafter não está configurado na raiz; os `release-drafter.yml` dentro de `app-*/.github/` não são executados pelo GitHub neste monorepo.
 
-Na prática, testes e lint dos `app-*` só rodam no CI para `app-apex-society` (workflow `apex-society.yml`) e para `app-evangelho-do-dia` (typecheck, test e build via workflow `evangelho-do-dia.yml`); para os demais, rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/`, de `tools/confluence-summarizer/.github/`, de `tools/quake-api/.github/` e de `tools/stars-mito/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório.
+Na prática, testes e lint dos `app-*` só rodam no CI para `app-apex-society` (type-check, lint, test e build web via workflow `apex-society.yml`) e para `app-evangelho-do-dia` (typecheck, test e build via workflow `evangelho-do-dia.yml`); para os demais, rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/`, de `tools/confluence-summarizer/.github/`, de `tools/quake-api/.github/`, de `tools/stars-mito/.github/` e de `tools/upstream-radar/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório.
 
 ## Configuração
 
@@ -244,9 +259,10 @@ Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). D
 
 ## Limitações conhecidas
 
-- Fora `app-apex-society` (coberto por `apex-society.yml`), testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
+- Fora `app-apex-society` (coberto por `apex-society.yml`) e `app-evangelho-do-dia` (coberto por `evangelho-do-dia.yml`), testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
 - Workflows em `app-*/.github/`, `tools/code-street/.github/`, `tools/confluence-summarizer/.github/` e `tools/stars-mito/.github/` não são executados pelo GitHub neste repositório.
 - Workflows em `tools/quake-api/.github/` também não são executados pelo GitHub neste repositório.
+- Workflows em `tools/upstream-radar/.github/` também não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.
 - `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 58 dos demais apps; seu script `test` existe, mas o repositório não contém testes para ele.
 - Só o `app-evangelho-do-dia` define script `build` (`expo export --platform web`). A geração de APK fica em `build-apk.yml`, dentro de cada app que o tem, e não é executada aqui.
