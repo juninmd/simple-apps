@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src=".github/assets/readme-header.svg" alt="Grade com os 14 apps da coleção, um por pasta app-*" width="860" />
+<img src=".github/assets/readme-header.svg" alt="Grade com os apps da coleção, um por pasta app-*" width="860" />
 
 # Simple Apps Collection
 
-**Monorepositório com 14 apps móveis pequenos, cada um com uma utilidade específica, em Expo / React Native, e o jogo web Gintama Genius em React / Vite / Phaser.**<br/>
+**Monorepositório com 15 apps móveis pequenos, cada um com uma utilidade específica, em Expo / React Native, e o jogo web Gintama Genius em React / Vite / Phaser.**<br/>
 Cada pasta `app-*` é independente: pasta própria, `package.json` e dependências próprias. Todo comando roda dentro da pasta do app.
 
 [![Expo](https://img.shields.io/badge/Expo_SDK-58.x-000020?style=flat-square&logo=expo)](https://expo.dev/)
@@ -21,7 +21,7 @@ Escopo: cada app faz uma coisa só, e a coleção não tem um app principal.
 
 - **Independente.** Cada pasta tem seu `package.json`, seu lockfile (ou nenhum) e seus scripts.
 - **Sem configuração.** Nenhuma variável de ambiente é exigida (ver [Configuração](#configuração)).
-- **Roda no navegador.** 13 dos 14 apps têm script `web`.
+- **Roda no navegador.** 14 dos 15 apps têm script `web`.
 
 ## Tour
 
@@ -33,7 +33,7 @@ Escopo: cada app faz uma coisa só, e a coleção não tem um app principal.
 
 </div>
 
-TODO(screenshot): telas principais dos outros 13 apps. Não capturadas: exigem `pnpm web` em cada pasta (app-daily-affirmations não tem script `web`; precisa de emulador).
+TODO(screenshot): telas principais dos outros 14 apps. Não capturadas: exigem `pnpm web` em cada pasta (app-daily-affirmations não tem script `web`; precisa de emulador).
 
 ## Instalação e uso
 
@@ -54,6 +54,7 @@ pnpm start                         # expo start (também: android, ios, web)
 
 | Pasta | Descrição | Gerenciador | Scripts úteis |
 |-------|-----------|-------------|---------------|
+| `app-apex-society` | Plataforma social para entusiastas de carros: mapa, eventos e equipes | pnpm | `type-check`, `lint`, `test`, `test:ci`, `build:web` |
 | `app-color-palette` | Gerador e explorador de paletas de cores | pnpm | `test` |
 | `app-daily-affirmations` | Afirmações diárias positivas (React Native 0.71 puro, sem Expo SDK 58) | sem lockfile | `lint` |
 | `app-decision-roulette` | Roleta para decisões aleatórias | pnpm | `test`, `lint`, `format`, `e2e` (Maestro) |
@@ -176,11 +177,12 @@ flowchart LR
   CS --> RC["base-actions reusable-comments-scan.yml"]
   APP["app-*/package.json"] --> SC["scripts start, test, lint, format"]
   LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
+  APEX["app-apex-society/**"] --> AW[".github/workflows/apex-society.yml"]
   TOOLS["tools/gintama-genius/**, tools/code-street/** e tools/confluence-summarizer/**"] --> TW[".github/workflows/gintama-genius.yml, code-street.yml e confluence-summarizer.yml"]
   QUAKE["tools/quake-api/**"] --> QW[".github/workflows/quake-api.yml"]
 ```
 
-- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml`, `code-street.yml` e `confluence-summarizer.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
+- **Sem `package.json` na raiz:** o CI não instala nem testa os `app-*` diretamente; a varredura de segredos roda sempre no PR, o workflow `apex-society.yml` cobre `app-apex-society/**` e os workflows `gintama-genius.yml`, `code-street.yml` e `confluence-summarizer.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
 - **QuakeAPI:** o workflow `quake-api.yml` roda instalação, checagem de sintaxe, testes e verificação de carga apenas quando `tools/quake-api/**` muda.
 - **Lockfile por app:** nenhum lockfile fica na raiz; cada pasta usa o gerenciador que declara, e cinco delas não têm lockfile.
 
@@ -191,6 +193,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | Workflow | Quando | O que checa |
 |----------|--------|-------------|
 | `validate.yml` | PR e push em `main` | Reusable `juninmd/base-actions` `reusable-validate.yml` (action `validate-pr`): varredura de segredos no intervalo do PR. Os passos Node (install, build, lint, test, audit) só rodam se existir `package.json` na raiz; como não existe, **não cobrem nenhum app** |
+| `apex-society.yml` | PR e push em `main` com mudanças em `app-apex-society/**`, manual | Instala dependências com pnpm 10 (lockfile congelado) e roda `type-check`, `lint`, `test:ci` (Jest) e `build:web` (Expo) com Node 22; actions de terceiros fixadas por SHA |
 | `gintama-genius.yml` | PR e push em `main` com mudanças em `tools/gintama-genius/**`, manual | Instala dependências do app web (`gintama-genius-web/`) e roda `lint`, `vitest run` e `build` com Node 22 e pnpm 9; actions de terceiros fixadas por SHA |
 | `code-street.yml` | PR e push em `main` com mudanças em `tools/code-street/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Jest) e `pnpm build` (Vite) com Node 22; actions de terceiros fixadas por SHA |
 | `confluence-summarizer.yml` | PR e push em `main` com mudanças em `tools/confluence-summarizer/**`, manual | Instala dependências com `uv sync --frozen` e roda `flake8 src tests`, `pyright src`, `pytest` e `uv build`; actions de terceiros fixadas por SHA |
@@ -201,7 +204,7 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 
 Os workflows da raiz chamam os guardrails do `juninmd/base-actions` sempre por `@main` (validate, security-scan, sast e comments-scan). O release-drafter não está configurado na raiz; os `release-drafter.yml` dentro de `app-*/.github/` não são executados pelo GitHub neste monorepo.
 
-Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/` e de `tools/confluence-summarizer/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório. Os workflows em `tools/quake-api/.github/` também ficam em subpastas e não são executados pelo GitHub.
+Na prática, testes e lint dos `app-*` só rodam no CI para `app-apex-society` (workflow `apex-society.yml`); para os demais, rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.), de `tools/code-street/.github/` e de `tools/confluence-summarizer/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório. Os workflows em `tools/quake-api/.github/` também ficam em subpastas e não são executados pelo GitHub.
 
 ## Configuração
 
@@ -221,11 +224,11 @@ Não há comando de teste, lint ou build na raiz. Um build de APK/EAS não é de
 
 ## Contribuição
 
-Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). Nove dos 14 apps têm `CONTRIBUTING.md` na própria pasta.
+Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). Dez dos 15 apps têm `CONTRIBUTING.md` na própria pasta.
 
 ## Limitações conhecidas
 
-- Testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
+- Fora `app-apex-society` (coberto por `apex-society.yml`), testes e lint dos apps não rodam no CI: o gate de PR não instala nenhum app (ver [Gates de CI](#gates-de-ci)).
 - Workflows em `app-*/.github/`, `tools/code-street/.github/` e `tools/confluence-summarizer/.github/` não são executados pelo GitHub neste repositório.
 - Workflows em `tools/quake-api/.github/` também não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.

@@ -1,0 +1,15 @@
+{
+    "name": "ApexSociety",
+    "slug": "ApexSociety",
+    "description": "ApexSociety - O app definitivo para entusiastas de carros e corridas underground, inspirado no FIRST2. Ideal para marcar corridas de rua, eventos de carro e encontros automotivos. Crie sua equipe e receba alertas de blitz, radar e acidentes em tempo real.",
+    "githubUrl": "https://github.com/juninmd/ApexSociety",
+    "version": "1.0.0",
+    "scheme": "apexsociety",
+    "homepage": "https://juninmd.github.io/ApexSociety",
+    "author": "ApexSociety",
+    "keywords": "carros, social, encontros, equipes, marcar corridas de rua, eventos de carro, encontros automotivos, alertas, blitz, radar, acidentes, mapa interativo, automotivo, estilo de vida, react-native, expo, corridas underground, FIRST2",
+    "themeColor": "#000000",
+    "twitterUsername": "@apexsociety",
+    "locale": "pt-BR",
+    "siteName": "ApexSociety"
+}
