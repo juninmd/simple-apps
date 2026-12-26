@@ -1,0 +1,48 @@
+name: Evangelho do Dia
+
+on:
+  pull_request:
+    paths:
+      - 'app-evangelho-do-dia/**'
+      - '.github/workflows/evangelho-do-dia.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'app-evangelho-do-dia/**'
+      - '.github/workflows/evangelho-do-dia.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: evangelho-do-dia-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app-evangelho-do-dia
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app-evangelho-do-dia/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Test
+        run: pnpm test
+      - name: Build
+        run: pnpm build

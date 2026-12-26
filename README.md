@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src=".github/assets/readme-header.svg" alt="Grade com os 14 apps da coleção, um por pasta app-*" width="860" />
+<img src=".github/assets/readme-header.svg" alt="Grade com os 15 apps da coleção, um por pasta app-*" width="860" />
 
 # Simple Apps Collection
 
-**Monorepositório com 14 apps móveis pequenos, cada um com uma utilidade específica, em Expo / React Native, e o jogo web Gintama Genius em React / Vite / Phaser.**<br/>
+**Monorepositório com 15 apps móveis pequenos, cada um com uma utilidade específica, em Expo / React Native, e o jogo web Gintama Genius em React / Vite / Phaser.**<br/>
 Cada pasta `app-*` é independente: pasta própria, `package.json` e dependências próprias. Todo comando roda dentro da pasta do app.
 
 [![Expo](https://img.shields.io/badge/Expo_SDK-58.x-000020?style=flat-square&logo=expo)](https://expo.dev/)
@@ -21,7 +21,7 @@ Escopo: cada app faz uma coisa só, e a coleção não tem um app principal.
 
 - **Independente.** Cada pasta tem seu `package.json`, seu lockfile (ou nenhum) e seus scripts.
 - **Sem configuração.** Nenhuma variável de ambiente é exigida (ver [Configuração](#configuração)).
-- **Roda no navegador.** 13 dos 14 apps têm script `web`.
+- **Roda no navegador.** 14 dos 15 apps têm script `web`.
 
 ## Tour
 
@@ -57,6 +57,7 @@ pnpm start                         # expo start (também: android, ios, web)
 | `app-color-palette` | Gerador e explorador de paletas de cores | pnpm | `test` |
 | `app-daily-affirmations` | Afirmações diárias positivas (React Native 0.71 puro, sem Expo SDK 58) | sem lockfile | `lint` |
 | `app-decision-roulette` | Roleta para decisões aleatórias | pnpm | `test`, `lint`, `format`, `e2e` (Maestro) |
+| `app-evangelho-do-dia` | Evangelho diário com liturgia, meditação, oração, narração e favoritos | pnpm | `typecheck`, `test`, `build` |
 | `app-hydration-tracker` | Monitoramento de ingestão de água | sem lockfile | `start`, `android`, `ios`, `web` |
 | `app-morse-code-flasher` | Conversor e piscador de código Morse | pnpm | `test`, `lint` |
 | `app-pomodoro-focus` | Timer Pomodoro para foco | sem lockfile | `lint` |
@@ -152,10 +153,11 @@ flowchart LR
   CS --> RC["base-actions reusable-comments-scan.yml"]
   APP["app-*/package.json"] --> SC["scripts start, test, lint, format"]
   LOCK["lockfile de cada app"] --> INST["pnpm ou yarn dentro da pasta"]
+  EVA["app-evangelho-do-dia/**"] --> EWP[".github/workflows/evangelho-do-dia.yml"]
   TOOLS["tools/gintama-genius/** e tools/code-street/**"] --> TW[".github/workflows/gintama-genius.yml e code-street.yml"]
 ```
 
-- **Sem `package.json` na raiz:** o CI não instala nem testa nenhum `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml` e `code-street.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
+- **Sem `package.json` na raiz:** o CI não instala nem testa a maioria dos `app-*`; a varredura de segredos roda sempre no PR e os workflows `gintama-genius.yml`, `code-street.yml` e `evangelho-do-dia.yml` rodam lint/testes/build apenas quando a pasta correspondente muda.
 - **Lockfile por app:** nenhum lockfile fica na raiz; cada pasta usa o gerenciador que declara, e cinco delas não têm lockfile.
 
 ## Gates de CI
@@ -167,13 +169,14 @@ Só os workflows em `.github/workflows/` da raiz rodam no GitHub:
 | `validate.yml` | PR e push em `main` | Reusable `juninmd/base-actions` `reusable-validate.yml` (action `validate-pr`): varredura de segredos no intervalo do PR. Os passos Node (install, build, lint, test, audit) só rodam se existir `package.json` na raiz; como não existe, **não cobrem nenhum app** |
 | `gintama-genius.yml` | PR e push em `main` com mudanças em `tools/gintama-genius/**`, manual | Instala dependências do app web (`gintama-genius-web/`) e roda `lint`, `vitest run` e `build` com Node 22 e pnpm 9; actions de terceiros fixadas por SHA |
 | `code-street.yml` | PR e push em `main` com mudanças em `tools/code-street/**`, manual | Instala dependências com pnpm 10 e roda `pnpm test` (Jest) e `pnpm build` (Vite) com Node 22; actions de terceiros fixadas por SHA |
+| `evangelho-do-dia.yml` | PR e push em `main` com mudanças em `app-evangelho-do-dia/**`, manual | Instala dependências com pnpm 10 e roda `pnpm typecheck`, `pnpm test` (Node test) e `pnpm build` (`expo export --platform web`) com Node 22; actions de terceiros fixadas por SHA |
 | `security.yml` | push em `main`, semanal (domingo 00:00 UTC), manual | Reusable `reusable-security-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog no histórico git), com `permissions: contents: read` |
 | `sast.yml` | push em `main`/`master`, manual | Reusable `reusable-sast.yml` do `juninmd/base-actions` com `fail-semgrep: false` (TruffleHog, Trivy, Semgrep e zizmor) |
 | `comments-scan.yml` | `issues`, `issue_comment`, `pull_request_review`, `pull_request_review_comment` e manual (sem cron) | Reusable `reusable-comments-scan.yml` do `juninmd/base-actions` (Gitleaks + TruffleHog em issues, PRs, reviews e comentários) com `contents: read`, `issues: read` e `pull-requests: read` |
 
 Os workflows da raiz chamam os guardrails do `juninmd/base-actions` sempre por `@main` (validate, security-scan, sast e comments-scan). O release-drafter não está configurado na raiz; os `release-drafter.yml` dentro de `app-*/.github/` não são executados pelo GitHub neste monorepo.
 
-Na prática, testes e lint dos apps não são executados pelo CI; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.) e de `tools/code-street/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório.
+Na prática, testes e lint dos apps móveis não são executados pelo CI, exceto `typecheck`, `test` e `build` do `app-evangelho-do-dia` pelo workflow path-filtered; rode-os localmente. Os workflows dentro de `app-*/.github/` (build-apk, ci, release-drafter etc.) e de `tools/code-street/.github/` ficam em subpastas e não são executados pelo GitHub neste repositório.
 
 ## Configuração
 
@@ -193,7 +196,7 @@ Não há comando de teste, lint ou build na raiz. Um build de APK/EAS não é de
 
 ## Contribuição
 
-Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). Nove dos 14 apps têm `CONTRIBUTING.md` na própria pasta.
+Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). Dez dos 15 apps têm `CONTRIBUTING.md` na própria pasta.
 
 ## Limitações conhecidas
 
@@ -201,7 +204,7 @@ Convenções para agentes e contribuidores estão em [`AGENTS.md`](AGENTS.md). N
 - Workflows em `app-*/.github/` e `tools/code-street/.github/` não são executados pelo GitHub neste repositório.
 - Cinco apps sem lockfile (`app-daily-affirmations`, `app-hydration-tracker`, `app-pomodoro-focus`, `app-simple-bmi`, `app-strobe-light`) instalam versões de dependências não travadas.
 - `app-daily-affirmations` usa React Native 0.71 puro, fora do Expo SDK 58 dos demais apps; seu script `test` existe, mas o repositório não contém testes para ele.
-- Nenhum `package.json` define script `build`. A geração de APK fica em `build-apk.yml`, dentro de cada app que o tem, e não é executada aqui.
+- Só o `app-evangelho-do-dia` define script `build` (`expo export --platform web`). A geração de APK fica em `build-apk.yml`, dentro de cada app que o tem, e não é executada aqui.
 
 ## Licença
 
