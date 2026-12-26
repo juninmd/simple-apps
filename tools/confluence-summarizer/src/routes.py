@@ -1,0 +1,138 @@
+import logging
+import uuid
+from typing import Any, Dict
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+
+from src.agents.storage_format import StorageFormatError, check_storage_format
+from src.database import get_job, save_job
+from src.deps import get_api_key, limiter
+from src.models.domain import RefinementJob, RefinementStatus
+from src.params import PageId, SpaceKey
+from src.services import confluence
+from src.tasks import (
+    process_refinement_job,
+    process_space_refinement,
+)
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(dependencies=[Depends(get_api_key)])
+
+
+@router.post("/refine/{page_id}", status_code=status.HTTP_202_ACCEPTED)
+@limiter.limit("5/minute")  # type: ignore
+async def refine_page(
+    request: Request,
+    page_id: PageId,
+    background_tasks: BackgroundTasks,
+) -> Dict[str, Any]:
+    """Start the refinement process for a single Confluence page.
+
+    Args:
+        request: The incoming request object.
+        page_id: The ID of the page to refine.
+        background_tasks: FastAPI background tasks dependency.
+        api_key: The authenticated API key.
+
+    Returns:
+        A dictionary with the acceptance message and job ID.
+    """
+    job_id = str(uuid.uuid4())
+    job = RefinementJob(id=job_id, page_id=page_id, status=RefinementStatus.PENDING)
+    await save_job(job)
+    background_tasks.add_task(process_refinement_job, job)
+
+    return {"message": "Refinement job accepted", "job_id": job_id, "page_id": page_id}
+
+
+@router.post("/refine/space/{space_key}", status_code=status.HTTP_202_ACCEPTED)
+@limiter.limit("2/minute")  # type: ignore
+async def refine_space(
+    request: Request,
+    space_key: SpaceKey,
+    background_tasks: BackgroundTasks,
+) -> Dict[str, Any]:
+    """Start the refinement process for an entire Confluence space.
+
+    Args:
+        request: The incoming request object.
+        space_key: The key of the space to refine.
+        background_tasks: FastAPI background tasks dependency.
+        api_key: The authenticated API key.
+
+    Returns:
+        A dictionary with the acceptance message and space key.
+    """
+    background_tasks.add_task(process_space_refinement, space_key)
+    return {"message": "Space refinement job accepted", "space_key": space_key}
+
+
+@router.get("/status/{job_id}", response_model=RefinementJob)
+@limiter.limit("60/minute")  # type: ignore
+async def get_job_status(request: Request, job_id: str) -> RefinementJob:
+    """Check the status of a specific refinement job.
+
+    Args:
+        request: The incoming request object.
+        job_id: The ID of the job to check.
+        api_key: The authenticated API key.
+
+    Returns:
+        The job data.
+
+    Raises:
+        HTTPException: If the job is not found.
+    """
+    job = await get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job
+
+
+@router.post("/publish/{job_id}", status_code=status.HTTP_200_OK)
+@limiter.limit("5/minute")  # type: ignore
+async def publish_page(request: Request, job_id: str) -> Dict[str, Any]:
+    """Publish a refined page back to Confluence.
+
+    Args:
+        request: The incoming request object.
+        job_id: The ID of the refinement job to publish.
+        api_key: The authenticated API key.
+
+    Returns:
+        A dictionary with a success message.
+
+    Raises:
+        HTTPException: If the job is not found, not complete, or publishing fails.
+    """
+    job = await get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    if job.status != RefinementStatus.COMPLETED or not job.refined_text:
+        raise HTTPException(
+            status_code=400,
+            detail="Job must be completed and have refined text to publish",
+        )
+    try:  # jobs saved before the Writer checked its own answer can still hold Markdown
+        check_storage_format(job.original_text or job.refined_text, job.refined_text)
+    except StorageFormatError as e:
+        raise HTTPException(status_code=400, detail=f"Refined text: {e}") from e
+
+    try:
+        # Confluence rejects an update unless it carries current version + 1.
+        current_page = await confluence.get_page(job.page_id)
+        await confluence.update_page(
+            page_id=job.page_id,
+            title=current_page.title,
+            body=job.refined_text,
+            version_number=current_page.version + 1,
+        )
+        return {"message": "Page published successfully", "page_id": job.page_id}
+    except Exception as e:
+        logger.exception(f"Failed to publish page for job {job_id}")
+        # The exception text can carry the Confluence URL and response body: log it, do not return it.
+        raise HTTPException(
+            status_code=500, detail="Publishing failed: Confluence rejected the update"
+        ) from e
