@@ -1,0 +1,7 @@
+# Generated Expo web bundles committed on the claude-pr-assets branch contain
+# MaterialIcons glyph maps with a "password" key. These are build artifacts,
+# not credentials; ignore those known false positives by gitleaks fingerprint.
+f5e8e94ae5634dd1d826a276444a776cf75f3cd0:deps-20261216/antes/_expo/static/js/web/AppEntry-0e25ec69df8e44c1fec792705b821b27.js:juninmd-hardcoded-password:334
+f5e8e94ae5634dd1d826a276444a776cf75f3cd0:deps-20261216/antes/_expo/static/js/web/AppEntry-0e25ec69df8e44c1fec792705b821b27.js:juninmd-hardcoded-password:337
+f5e8e94ae5634dd1d826a276444a776cf75f3cd0:deps-20261216/depois/_expo/static/js/web/AppEntry-54dbffde70f0d2992a56bd4b3d71adb7.js:juninmd-hardcoded-password:325
+f5e8e94ae5634dd1d826a276444a776cf75f3cd0:deps-20261216/depois/_expo/static/js/web/AppEntry-54dbffde70f0d2992a56bd4b3d71adb7.js:juninmd-hardcoded-password:328
